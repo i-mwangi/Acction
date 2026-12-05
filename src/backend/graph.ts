@@ -5,6 +5,7 @@ import { contributorsQuery, collaborationPaths, milestoneDocuments } from '../in
 import { readWorkspace, changeWorkspace } from './repository';
 import type { UserContext } from './repository';
 import { workspaceView } from '../app/service';
+import { accountIdFromContext } from './identity';
 
 export async function refreshWarmPaths(context: UserContext, companyId: string, documentAri: string) {
   if (!/^ari:cloud:confluence:[^:]+:page\/[^\s]+$/.test(documentAri)) throw new Error('Enter a valid Confluence page ARI');
@@ -14,7 +15,7 @@ export async function refreshWarmPaths(context: UserContext, companyId: string, 
   const response = await api.asUser().requestTeamworkGraph(contributorsQuery, { id: documentAri });
   if (!response.ok) throw new Error(`Teamwork Graph access failed (${response.status})`);
   const body = await response.json();
-  const paths = collaborationPaths(body, documentAri, context.accountId!);
+  const paths = collaborationPaths(body, documentAri, accountIdFromContext(context));
   if (body.data?.confluencePageContributors?.pageInfo?.hasNextPage) throw new Error('This page has more than 25 contributors; choose a more specific account document before adding paths');
   return changeWorkspace(context, current => ({ ...current,
     companies: current.companies.map(company => company.companyId === companyId ? { ...company, relatedDocumentAris: [documentAri] } : company),
@@ -26,9 +27,9 @@ export async function publishMilestones(context: UserContext, companyId: string)
   if (!connectionId) throw new Error('An admin must connect the Acction Buying Windows graph connector first');
   const prospect = workspaceView(await readWorkspace(context), new Date().toISOString().slice(0, 10)).accounts.find(account => account.companyId === companyId);
   if (!prospect) throw new Error('Unknown prospect');
-  const objects = milestoneDocuments(prospect, context.accountId!, new Date().toISOString());
+  const objects = milestoneDocuments(prospect, accountIdFromContext(context), new Date().toISOString());
   if (!objects.length) throw new Error('No real milestones to publish');
-  const result = await graph.setObjects({ connectionId, objects, properties: { source: 'acction', ownerAccountId: context.accountId! } });
+  const result = await graph.setObjects({ connectionId, objects, properties: { source: 'acction', ownerAccountId: accountIdFromContext(context) } });
   if (!result.success || result.results?.rejected?.length) throw new Error('Graph rejected one or more milestones; check connector access and object validation in Forge logs');
   return readWorkspace(context);
 }

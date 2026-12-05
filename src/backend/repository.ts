@@ -1,8 +1,10 @@
 import { kvs } from '@forge/kvs';
 import { emptyWorkspace } from '../data/workspace';
 import type { Workspace } from '../data/workspace';
-export interface UserContext { accountId?: string; moduleKey?: string; extension?: { issue?: { key?: string } } }
-const key = (context: UserContext) => { if (!context.accountId) throw new Error('Authenticated account context is required'); return `workspace:v1:${context.accountId}`; };
+import { accountIdFromContext } from './identity';
+import type { UserContext } from './identity';
+export type { UserContext } from './identity';
+const key = (context: UserContext) => `workspace:v1:${accountIdFromContext(context)}`;
 export async function readWorkspace(context: UserContext): Promise<Workspace> { return await kvs.get<Workspace>(key(context)) ?? emptyWorkspace(); }
 export async function changeWorkspace(context: UserContext, change: (state: Workspace) => Workspace): Promise<Workspace> {
   const workspaceKey = key(context), lock = `${workspaceKey}:write-lock`, owner = crypto.randomUUID();

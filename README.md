@@ -8,7 +8,7 @@ Instead of treating a single clue as buying intent, the engine looks for recent 
 
 The application is registered in the **Acction** Atlassian Developer Space, with development, staging, and production environments. The registered app ID is in `manifest.yml`.
 
-The local workspace and deterministic workflows are implemented. **Acction 2.1.0 is deployed to Forge development and installed in both Jira and Confluence on a provisioned demo site.** Authenticated Forge lint passes. Browser smoke tests of the installed app, Rovo tool execution, external MCP enablement, and Teamwork Graph connector activation are still pending; installation alone does not verify those integrations.
+The local workspace and deterministic workflows are implemented. **Acction 2.2.0 is deployed to Forge development and installed in both Jira and Confluence on a provisioned demo site.** Authenticated Forge lint passes. Live checks verified sample seeding, signal promotion, buyer profiles, shared workspace storage, real Confluence page indexing, and Rovo timeline execution with dated source URLs. External MCP exposure remains disabled in site administration, and Teamwork Graph connector activation and live graph reads/writes remain unverified.
 
 | Capability | Current behavior |
 | --- | --- |
@@ -70,7 +70,7 @@ npm run check:manifest
 npm run test:browser
 ```
 
-- `npm test` runs the engine and workflow suite through `tsx`; the latest completed run passed **29 tests**.
+- `npm test` runs the engine and workflow suite through `tsx`; the latest completed run passed **32 tests**, including trusted identity handling for both UI resolvers and raw Rovo/MCP functions.
 - `typecheck` checks TypeScript; `build` also produces the Custom UI resource in `dist/`.
 - `check:manifest` runs the Forge manifest schema validator. It does not replace authenticated `forge lint`, deployment, or installed-site checks.
 - Browser tests use installed Google Chrome and serve the production build on port **5178**. All **11 browser scenarios** pass, including the four-tab flows, signal promotion, merge review, CSV, sequence safeguards, deal attribution, Slack previews, and validation-error recovery inside dialogs. Screenshots and traces are written to ignored `test-results/`.
