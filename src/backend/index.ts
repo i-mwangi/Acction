@@ -1,0 +1,82 @@
+import Resolver from '@forge/resolver';
+import api, { route } from '@forge/api';
+import { readWorkspace, changeWorkspace } from './repository.ts';
+import { emptyWorkspace } from '../data/workspace.ts';
+import type { Workspace } from '../data/workspace.ts';
+import { decideReview, draftOutreach, loadSamples, replaceKnowledge, simulateSignal, workspaceView } from '../app/service.ts';
+import { storageToText } from '../engine/knowledge.ts';
+import type { KnowledgePage } from '../engine/knowledge.ts';
+import { workflowActions, workflowMutation } from '../app/actions.ts';
+import { attribution, proposeWeights, slackDigest } from '../app/workflows.ts';
+import { commandPreview } from '../app/commands.ts';
+import { refreshWarmPaths, publishMilestones } from './graph.ts';
+
+const resolver = new Resolver();
+type Request = { payload: Record<string, unknown>; context: { accountId?: string; moduleKey?: string; extension?: { issue?: { key?: string } } } };
+const today = () => new Date().toISOString().slice(0, 10);
+const text = (value: unknown) => { if (typeof value !== 'string' || !value.trim() || value.length > 200) throw new Error('Invalid identifier'); return value; };
+const read = (request: Request) => readWorkspace(request.context);
+const mutate = async (request: Request, change: (state: Workspace) => Workspace) => response(request, await changeWorkspace(request.context, change));
+function response(request: Request, state: Workspace) {
+  return { ...workspaceView(state, today()), issueKey: request.context.extension?.issue?.key ?? null };
+}
+resolver.define('getWorkspace', async (request: Request) => response(request, await read(request)));
+resolver.define('loadSamples', async (request: Request) => mutate(request, state => loadSamples(state, today())));
+resolver.define('simulateSignal', async (request: Request) => mutate(request, state => simulateSignal(state, text(request.payload.companyId), today())));
+resolver.define('decideReview', async (request: Request) => mutate(request, state => decideReview(state, text(request.payload.reviewId), text(request.payload.decision))));
+resolver.define('bindIssue', async (request: Request) => {
+  const issueKey = request.context.extension?.issue?.key;
+  if (!issueKey || request.context.moduleKey !== 'acction-buyer-profile') throw new Error('Open Buyer evidence inside a Jira issue to link it');
+  const companyId = text(request.payload.companyId);
+  return mutate(request, state => {
+    if (!state.companies.some(company => company.companyId === companyId)) throw new Error('Unknown company');
+    return { ...state, issueBindings: { ...state.issueBindings, [issueKey]: companyId } };
+  });
+});
+resolver.define('draftOutreach', async (request: Request) => {
+  const state = await read(request);
+  const prospect = workspaceView(state, today()).accounts.find(account => account.companyId === request.payload.companyId);
+  if (!prospect) throw new Error('Unknown company');
+  return draftOutreach(prospect);
+});
+resolver.define('listPages', async (request: Request) => {
+  const cursor = request.payload.cursor;
+  if (cursor !== undefined && (typeof cursor !== 'string' || cursor.length > 4000)) throw new Error('Invalid page cursor');
+  // Deliberately request as the viewing user, never elevate private-page access to the app identity.
+  const path = cursor ? route`/wiki/api/v2/pages?limit=100&cursor=${cursor}` : route`/wiki/api/v2/pages?limit=100`;
+  const response = await api.asUser().requestConfluence(path, { headers: { Accept: 'application/json' } });
+  if (!response.ok) throw new Error(`Confluence page access failed (${response.status}). Connect Confluence and grant page read access.`);
+  const body = await response.json();
+  const nextCursor = body._links?.next ? new URL(body._links.next, 'https://confluence.invalid').searchParams.get('cursor') : null;
+  return { pages: body.results.map((page: { id: string; title: string }) => ({ id: page.id, title: page.title })), hasMore: !!nextCursor, nextCursor };
+});
+resolver.define('indexPages', async (request: Request) => {
+  const ids = request.payload.pageIds;
+  if (!Array.isArray(ids) || ids.length < 1 || ids.length > 20 || ids.some(id => typeof id !== 'string' || !/^\d+$/.test(id)) || new Set(ids).size !== ids.length) throw new Error('Select 1–20 unique numeric page IDs');
+  const pages: KnowledgePage[] = [];
+  let bytes = 0;
+  for (const id of ids) {
+    const response = await api.asUser().requestConfluence(route`/wiki/api/v2/pages/${id}?body-format=storage`, { headers: { Accept: 'application/json' } });
+    if (!response.ok) throw new Error(`Cannot read selected page ${id} (${response.status}); previous index was kept.`);
+    const page = await response.json();
+    const text = storageToText(page.body?.storage?.value ?? '');
+    bytes += new TextEncoder().encode(text).length;
+    if (bytes > 1_000_000) throw new Error('Selected pages exceed the 1 MB indexing batch limit');
+    pages.push({ id: String(page.id), title: page.title, version: page.version?.number ?? 1, text, isSampleData: false });
+  }
+  return mutate(request, state => replaceKnowledge(state, pages, today()));
+});
+resolver.define('clearIndex', async (request: Request) => mutate(request, state => replaceKnowledge(state, [], today())));
+for (const action of workflowActions) resolver.define(action, async (request: Request) => mutate(request, state => workflowMutation(state, action, request.payload, today())));
+resolver.define('getInsights', async (request: Request) => { const state = await read(request); return { attribution: attribution(state, request.payload.sample === true), proposal: proposeWeights(state, request.payload.sample === true) }; });
+resolver.define('slackPreview', async (request: Request) => slackDigest(await read(request), today()));
+resolver.define('runCommand', async (request: Request) => {
+  const prompt = request.payload.prompt, icp = request.payload.icp;
+  if (typeof prompt !== 'string' || typeof icp !== 'string') throw new Error('Prompt and ICP are required');
+  const state = await changeWorkspace(request.context, state => commandPreview(state, prompt, icp, today()).state);
+  const result = commandPreview(state, prompt, icp, today());
+  return { answer: result.answer, companyIds: result.companyIds, workspace: response(request, state) };
+});
+resolver.define('refreshWarmPaths', async (request: Request) => response(request, await refreshWarmPaths(request.context, text(request.payload.companyId), String(request.payload.documentAri))));
+resolver.define('publishMilestones', async (request: Request) => response(request, await publishMilestones(request.context, text(request.payload.companyId))));
+export const handler = resolver.getDefinitions();

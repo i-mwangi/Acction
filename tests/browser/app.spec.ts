@@ -1,0 +1,76 @@
+import { test, expect } from '@playwright/test';
+test.beforeEach(async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-05T09:00:00Z') });
+  await page.goto('/');
+  await page.getByRole('button', { name: /Try a sample/ }).click();
+  await page.getByRole('button', { name: 'Prospects', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Gorvelby Frozen Foods LLC' })).toBeVisible();
+});
+test('live signal promotes account, persists reload, and opens an evidence-cited draft', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  const row = page.getByRole('row').filter({ hasText: 'Gorvelby Frozen Foods LLC' });
+  await expect(row.getByText('Watchlist', { exact: true })).toBeVisible();
+  await expect(row.getByText('Low', { exact: true })).toBeVisible();
+  await page.screenshot({ path: 'test-results/command-center.png', fullPage: true });
+  await row.getByRole('button', { name: 'Simulate Incoming Signal' }).click();
+  await expect(row.getByText('Medium', { exact: true })).toBeVisible();
+  await expect(row.getByText('Watchlist', { exact: true })).toHaveCount(0);
+  await expect(row.getByText('Feb 3, 2027', { exact: false })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Simulate Incoming Signal' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Gorvelby Frozen Foods LLC' }).click();
+  await page.getByRole('tab', { name: 'Signals', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Chronological evidence timeline' })).toBeVisible();
+  await page.getByRole('button', { name: 'Draft Signal-Grounded Email' }).click();
+  const draft = page.getByRole('textbox', { name: 'Email draft with source citations' });
+  await expect(draft).toHaveValue(/2026-12-05/);
+  await expect(draft).toHaveValue(/https:\/\/records.example\/customs\/gorvelby-demo/);
+  await expect(draft).toHaveValue(/Sample Data/);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).not.toBeVisible();
+  expect(errors).toEqual([]);
+});
+test('approve merge attaches held evidence; issue panel links correct company', async ({ page }) => {
+  await page.getByRole('button', { name: /Tasks \/ Sequences/ }).click();
+  await page.getByRole('button', { name: 'Approve merge' }).click();
+  await expect(page.getByText('approved', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Prospects', exact: true }).click();
+  await page.getByRole('button', { name: 'Sorrelwick Cold Storage LLC' }).click();
+  await page.getByRole('tab', { name: 'Signals', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Additional facility commissioning milestone', exact: true })).toBeVisible();
+  await page.goto('/?surface=profile');
+  await page.getByRole('button', { name: 'Farrowdene Foods Inc' }).click();
+  await expect(page.getByRole('heading', { name: 'Farrowdene Foods Inc', exact: true })).toBeVisible();
+});
+test('reject merge leaves held record unattached', async ({ page }) => {
+  await page.getByRole('button', { name: /Tasks \/ Sequences/ }).click();
+  await page.getByRole('button', { name: 'Reject merge' }).click();
+  await expect(page.getByText('rejected', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Prospects', exact: true }).click();
+  await page.getByRole('button', { name: 'Sorrelwick Cold Storage LLC' }).click();
+  await expect(page.getByRole('heading', { name: 'Additional facility commissioning milestone', exact: true })).toHaveCount(0);
+});
+test('index changes recalculate context dimensions; calculator is interactive and ungated', async ({ page }) => {
+  await page.getByRole('button', { name: 'Home', exact: true }).click();
+  await page.getByRole('button', { name: /Knowledge Base/ }).click();
+  await page.getByRole('button', { name: 'Clear index' }).click();
+  await expect(page.getByText('No industries rule found', { exact: false })).toBeVisible();
+  await page.getByRole('button', { name: 'Index Sample Pages' }).click();
+  await expect(page.getByText('Context index cleared', { exact: false })).toHaveCount(0);
+  await page.getByRole('tab', { name: '7-input team fit calculator' }).click();
+  for (const choice of ['11–50', 'Series A', 'Founder-led', '$25K–$100K', 'Founder / CEO', 'Strong network']) await page.getByRole('button', { name: choice, exact: true }).click();
+  await expect(page.locator('.big-score')).toContainText('90');
+  await page.getByRole('button', { name: 'Low reply rates', exact: true }).click();
+  await expect(page.locator('.big-score')).toContainText('92');
+  await expect(page.getByText('Band S', { exact: true })).toBeVisible();
+  await page.screenshot({ path: 'test-results/fit-calculator.png', fullPage: true });
+  await page.getByRole('button', { name: 'Reset selections' }).click();
+  await expect(page.locator('.big-score')).toContainText('—');
+});
+test('small viewport keeps the page usable with a horizontally scrollable queue', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByRole('heading', { name: /Prospects 9 prospects/ })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.screenshot({ path: 'test-results/mobile-command-center.png', fullPage: true });
+});
