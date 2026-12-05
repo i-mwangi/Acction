@@ -176,7 +176,7 @@ tests/              Engine/workflow tests and browser scenarios
 scripts/            Manifest validation and browser-test runner
 ```
 
-The original [engineering specification](what%20am%20suppoed%20to%20build%20.txt) is retained unchanged as historical input; this README describes the current implementation.
+The original engineering specification is kept locally and excluded from Git; this README describes the current implementation.
 
 ## References
 
