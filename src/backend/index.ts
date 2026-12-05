@@ -1,15 +1,15 @@
 import Resolver from '@forge/resolver';
 import api, { route } from '@forge/api';
-import { readWorkspace, changeWorkspace } from './repository.ts';
-import { emptyWorkspace } from '../data/workspace.ts';
-import type { Workspace } from '../data/workspace.ts';
-import { decideReview, draftOutreach, loadSamples, replaceKnowledge, simulateSignal, workspaceView } from '../app/service.ts';
-import { storageToText } from '../engine/knowledge.ts';
-import type { KnowledgePage } from '../engine/knowledge.ts';
-import { workflowActions, workflowMutation } from '../app/actions.ts';
-import { attribution, proposeWeights, slackDigest } from '../app/workflows.ts';
-import { commandPreview } from '../app/commands.ts';
-import { refreshWarmPaths, publishMilestones } from './graph.ts';
+import { readWorkspace, changeWorkspace } from './repository';
+import { emptyWorkspace } from '../data/workspace';
+import type { Workspace } from '../data/workspace';
+import { decideReview, draftOutreach, loadSamples, replaceKnowledge, simulateSignal, workspaceView } from '../app/service';
+import { storageToText } from '../engine/knowledge';
+import type { KnowledgePage } from '../engine/knowledge';
+import { workflowActions, workflowMutation } from '../app/actions';
+import { attribution, proposeWeights, slackDigest } from '../app/workflows';
+import { commandPreview } from '../app/commands';
+import { refreshWarmPaths, publishMilestones } from './graph';
 
 const resolver = new Resolver();
 type Request = { payload: Record<string, unknown>; context: { accountId?: string; moduleKey?: string; extension?: { issue?: { key?: string } } } };

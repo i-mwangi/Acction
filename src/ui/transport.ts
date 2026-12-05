@@ -1,11 +1,11 @@
-import { emptyWorkspace } from '../data/workspace.ts';
-import type { Workspace } from '../data/workspace.ts';
-import { decideReview, draftOutreach, loadSamples, replaceKnowledge, simulateSignal, workspaceView } from '../app/service.ts';
-import { samplePages } from '../data/workspace.ts';
-import { workflowActions, workflowMutation } from '../app/actions.ts';
-import { commandPreview } from '../app/commands.ts';
-import { slackDigest } from '../app/workflows.ts';
-import { attribution, proposeWeights } from '../app/workflows.ts';
+import { emptyWorkspace } from '../data/workspace';
+import type { Workspace } from '../data/workspace';
+import { decideReview, draftOutreach, loadSamples, replaceKnowledge, simulateSignal, workspaceView } from '../app/service';
+import { samplePages } from '../data/workspace';
+import { workflowActions, workflowMutation } from '../app/actions';
+import { commandPreview } from '../app/commands';
+import { slackDigest } from '../app/workflows';
+import { attribution, proposeWeights } from '../app/workflows';
 
 // A top-level localhost page is an explicit standalone preview; hosted Forge never falls back to local data.
 export const isPreview = ['localhost', '127.0.0.1'].includes(location.hostname) && window.self === window.top;

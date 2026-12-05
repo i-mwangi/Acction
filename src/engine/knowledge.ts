@@ -1,5 +1,5 @@
-import type { Breakdown, Company, Contact, Signal } from './types.ts';
-import { sequenceSignals } from './sequenceReasoner.ts';
+import type { Breakdown, Company, Contact, Signal } from './types';
+import { sequenceSignals } from './sequenceReasoner';
 
 export interface KnowledgePage { id: string; title: string; text: string; version: number; isSampleData: boolean }
 export interface Rule { key: 'industries' | 'sizes' | 'technologies' | 'roles' | 'pains'; values: string[]; pageId: string; pageTitle: string; isSampleData: boolean }

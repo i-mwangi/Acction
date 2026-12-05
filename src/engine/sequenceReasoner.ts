@@ -1,4 +1,4 @@
-import type { Signal } from './types.ts';
+import type { Signal } from './types';
 
 const day = 86_400_000;
 const categories = new Set(['money_moving', 'building', 'equipment_and_supply', 'contracts', 'operations']);

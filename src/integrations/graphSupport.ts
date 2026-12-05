@@ -1,5 +1,5 @@
-import type { Contact } from '../engine/types.ts';
-import type { Prospect } from '../app/service.ts';
+import type { Contact } from '../engine/types';
+import type { Prospect } from '../app/service';
 export const contributorsQuery = `query acction_pageContributors($id: ID!, $after: String) {
   confluencePageContributors(id: $id, first: 25, after: $after) {
     edges { node { ... on AtlassianUser { id accountId name } } }

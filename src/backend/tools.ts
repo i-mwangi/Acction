@@ -1,8 +1,8 @@
-import { changeWorkspace, readWorkspace } from './repository.ts';
-import type { UserContext } from './repository.ts';
-import { workspaceView, draftOutreach, simulateSignal } from '../app/service.ts';
-import { ingestSignal } from '../app/workflows.ts';
-import type { Signal } from '../engine/types.ts';
+import { changeWorkspace, readWorkspace } from './repository';
+import type { UserContext } from './repository';
+import { workspaceView, draftOutreach, simulateSignal } from '../app/service';
+import { ingestSignal } from '../app/workflows';
+import type { Signal } from '../engine/types';
 const today = () => new Date().toISOString().slice(0, 10);
 export async function summarizeIcp(_payload: unknown, context: UserContext) { return (await readWorkspace(context)).knowledge; }
 export async function getRankedProspects(payload: { limit?: number; vertical?: string }, context: UserContext) {

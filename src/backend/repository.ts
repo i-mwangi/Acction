@@ -1,6 +1,6 @@
 import { kvs } from '@forge/kvs';
-import { emptyWorkspace } from '../data/workspace.ts';
-import type { Workspace } from '../data/workspace.ts';
+import { emptyWorkspace } from '../data/workspace';
+import type { Workspace } from '../data/workspace';
 export interface UserContext { accountId?: string; moduleKey?: string; extension?: { issue?: { key?: string } } }
 const key = (context: UserContext) => { if (!context.accountId) throw new Error('Authenticated account context is required'); return `workspace:v1:${context.accountId}`; };
 export async function readWorkspace(context: UserContext): Promise<Workspace> { return await kvs.get<Workspace>(key(context)) ?? emptyWorkspace(); }

@@ -1,5 +1,5 @@
-import { dimensions } from './types.ts';
-import type { Breakdown } from './types.ts';
+import { dimensions } from './types';
+import type { Breakdown } from './types';
 
 export const defaultWeights: Breakdown = { firmographic: .20, timing: .25, proof: .15, role: .15, technographic: .10, pain: .05, relationship: .10 };
 export function scoreAccount(breakdown: Breakdown, weights: Breakdown = defaultWeights) {

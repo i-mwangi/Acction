@@ -1,6 +1,6 @@
-import type { Workspace } from '../data/workspace.ts';
-import { addLead, addToList, applyLearning, createSequence, recordOutcome, selectedCompanies, stopSequenceOnEvent, updateSequence } from './workflows.ts';
-import { importCsv } from './csv.ts';
+import type { Workspace } from '../data/workspace';
+import { addLead, addToList, applyLearning, createSequence, recordOutcome, selectedCompanies, stopSequenceOnEvent, updateSequence } from './workflows';
+import { importCsv } from './csv';
 export function workflowMutation(state: Workspace, action: string, payload: Record<string, unknown>, asOf: string): Workspace {
   switch (action) {
     case 'addToList': return addToList(state, payload.companyIds, payload.name);

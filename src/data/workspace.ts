@@ -1,9 +1,9 @@
-import { company, signals, contacts } from './manufacturing.ts';
-import type { Company, Contact, Signal } from '../engine/types.ts';
-import { indexKnowledge } from '../engine/knowledge.ts';
-import type { KnowledgePage } from '../engine/knowledge.ts';
-import { resolveEntity } from '../engine/resolveEntity.ts';
-import type { Breakdown, Category } from '../engine/types.ts';
+import { company, signals, contacts } from './manufacturing';
+import type { Company, Contact, Signal } from '../engine/types';
+import { indexKnowledge } from '../engine/knowledge';
+import type { KnowledgePage } from '../engine/knowledge';
+import { resolveEntity } from '../engine/resolveEntity';
+import type { Breakdown, Category } from '../engine/types';
 
 export const samplePages: KnowledgePage[] = [
   { id: 'sample-icp', title: 'ICP Definition', version: 1, text: 'Target industries: Manufacturing; Cold Storage & Warehousing; Food Production\nCompany sizes: 51-200; 201-1000\nBuyer roles: Chief Operating Officer; Plant Manager', isSampleData: true },

@@ -1,10 +1,10 @@
 import api from '@forge/api';
 import { kvs } from '@forge/kvs';
 import { graph } from '@forge/teamwork-graph';
-import { contributorsQuery, collaborationPaths, milestoneDocuments } from '../integrations/graphSupport.ts';
-import { readWorkspace, changeWorkspace } from './repository.ts';
-import type { UserContext } from './repository.ts';
-import { workspaceView } from '../app/service.ts';
+import { contributorsQuery, collaborationPaths, milestoneDocuments } from '../integrations/graphSupport';
+import { readWorkspace, changeWorkspace } from './repository';
+import type { UserContext } from './repository';
+import { workspaceView } from '../app/service';
 
 export async function refreshWarmPaths(context: UserContext, companyId: string, documentAri: string) {
   if (!/^ari:cloud:confluence:[^:]+:page\/[^\s]+$/.test(documentAri)) throw new Error('Enter a valid Confluence page ARI');

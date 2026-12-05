@@ -1,6 +1,6 @@
-import { addLead } from './workflows.ts';
-import type { Workspace } from '../data/workspace.ts';
-import type { WorkspaceView } from './service.ts';
+import { addLead } from './workflows';
+import type { Workspace } from '../data/workspace';
+import type { WorkspaceView } from './service';
 const headers = ['company', 'domain', 'vertical', 'person', 'title', 'email', 'phone'];
 export function parseCsv(text: string): string[][] {
   if (text.length > 500_000) throw new Error('CSV exceeds 500 KB');

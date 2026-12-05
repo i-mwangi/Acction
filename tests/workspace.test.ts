@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { emptyWorkspace, samplePages, sampleWorkspace } from '../src/data/workspace.ts';
-import { decideReview, draftOutreach, loadSamples, replaceKnowledge, simulateSignal, workspaceView } from '../src/app/service.ts';
-import { calculateFit, fitOptions, prospectingPains } from '../src/engine/fitCalculator.ts';
-import type { FitInput } from '../src/engine/fitCalculator.ts';
-import { deriveBreakdown, indexKnowledge, storageToText } from '../src/engine/knowledge.ts';
+import { emptyWorkspace, samplePages, sampleWorkspace } from '../src/data/workspace';
+import { decideReview, draftOutreach, loadSamples, replaceKnowledge, simulateSignal, workspaceView } from '../src/app/service';
+import { calculateFit, fitOptions, prospectingPains } from '../src/engine/fitCalculator';
+import type { FitInput } from '../src/engine/fitCalculator';
+import { deriveBreakdown, indexKnowledge, storageToText } from '../src/engine/knowledge';
 const asOf = '2026-12-05';
 test('sample live loop promotes Gorvelby without duplicating a signal', () => {
   const state = sampleWorkspace(asOf);

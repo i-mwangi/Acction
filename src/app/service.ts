@@ -1,10 +1,10 @@
-import { evaluateProspect } from '../engine/prospect.ts';
-import { dateValue } from '../engine/sequenceReasoner.ts';
-import { deriveBreakdown, indexKnowledge } from '../engine/knowledge.ts';
-import type { KnowledgePage } from '../engine/knowledge.ts';
-import { sampleWorkspace } from '../data/workspace.ts';
-import type { Workspace } from '../data/workspace.ts';
-import { addVerticalSamples } from '../data/verticals.ts';
+import { evaluateProspect } from '../engine/prospect';
+import { dateValue } from '../engine/sequenceReasoner';
+import { deriveBreakdown, indexKnowledge } from '../engine/knowledge';
+import type { KnowledgePage } from '../engine/knowledge';
+import { sampleWorkspace } from '../data/workspace';
+import type { Workspace } from '../data/workspace';
+import { addVerticalSamples } from '../data/verticals';
 
 export function workspaceView(state: Workspace, asOf: string) {
   const accounts = state.companies.map(company => {
@@ -47,7 +47,13 @@ export function replaceKnowledge(state: Workspace, pages: KnowledgePage[], asOf:
   return { ...state, knowledge: indexKnowledge(pages, asOf) };
 }
 export function loadSamples(state: Workspace, asOf: string): Workspace {
-  if (state.companies.length) return addVerticalSamples(state, asOf);
-  const sample = sampleWorkspace(asOf);
-  return addVerticalSamples({ ...sample, knowledge: state.knowledge.pages.length ? state.knowledge : sample.knowledge }, asOf);
+  const sample = addVerticalSamples(sampleWorkspace(asOf), asOf);
+  return {
+    ...state,
+    companies: [...state.companies, ...sample.companies.filter(company => !state.companies.some(existing => existing.companyId === company.companyId))],
+    signals: [...state.signals, ...sample.signals.filter(signal => !state.signals.some(existing => existing.companyId === signal.companyId && existing.signalId === signal.signalId))],
+    contacts: [...state.contacts, ...sample.contacts.filter(contact => !state.contacts.some(existing => existing.contactId === contact.contactId))],
+    reviews: [...state.reviews, ...sample.reviews.filter(review => !state.reviews.some(existing => existing.reviewId === review.reviewId))],
+    knowledge: state.knowledge.pages.length ? state.knowledge : sample.knowledge,
+  };
 }

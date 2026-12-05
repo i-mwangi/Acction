@@ -1,12 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { emptyWorkspace } from '../src/data/workspace.ts';
-import { loadSamples, workspaceView } from '../src/app/service.ts';
-import { addLead, addToList, applyLearning, attribution, createSequence, ingestSignal, proposeWeights, recordOutcome, sendingGuard, slackDigest, stopSequenceOnEvent, updateSequence } from '../src/app/workflows.ts';
-import { importCsv, exportCsv, parseCsv } from '../src/app/csv.ts';
-import { commandPreview } from '../src/app/commands.ts';
-import { collaborationPaths, milestoneDocuments } from '../src/integrations/graphSupport.ts';
-import { dimensions } from '../src/engine/types.ts';
+import { emptyWorkspace } from '../src/data/workspace';
+import { loadSamples, workspaceView } from '../src/app/service';
+import { addLead, addToList, applyLearning, attribution, createSequence, ingestSignal, proposeWeights, recordOutcome, sendingGuard, slackDigest, stopSequenceOnEvent, updateSequence } from '../src/app/workflows';
+import { importCsv, exportCsv, parseCsv } from '../src/app/csv';
+import { commandPreview } from '../src/app/commands';
+import { collaborationPaths, milestoneDocuments } from '../src/integrations/graphSupport';
+import { dimensions } from '../src/engine/types';
 const asOf = '2026-12-05';
 const seed = () => loadSamples(emptyWorkspace(), asOf);
 test('multi-vertical pack is idempotent and all seeded entities and evidence are labeled', () => {
@@ -17,6 +17,15 @@ test('multi-vertical pack is idempotent and all seeded entities and evidence are
   assert.ok(state.companies.every(company => company.isSampleData));
   assert.ok(state.contacts.every(contact => contact.isSampleData && !contact.emailVerified));
   assert.ok(state.signals.every(signal => signal.isSampleData));
+});
+test('sample pack can be loaded after adding a lead without replacing existing work', () => {
+  const state = addLead(emptyWorkspace(), { company: 'Real Foods', domain: 'real-foods.com', vertical: 'Manufacturing', person: 'Pat', title: 'Plant Manager', email: 'pat@real-foods.com' });
+  const loaded = loadSamples(state, asOf);
+  assert.equal(loaded.companies.length, 10);
+  assert.equal(loaded.companies.filter(company => company.isSampleData).length, 9);
+  assert.deepEqual(loaded.companies[0], state.companies[0]);
+  assert.ok(loaded.companies.some(company => company.companyId === 'comp_gorvelby'));
+  assert.equal(loadSamples(loaded, asOf).signals.length, loaded.signals.length);
 });
 test('bulk lists deduplicate; sequences start paused and draft-only', () => {
   const state = seed(), ids = state.companies.slice(0, 2).map(company => company.companyId);

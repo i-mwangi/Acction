@@ -3,7 +3,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 
 // Direct child processes avoid shell process-tree shutdown problems on Windows.
 const url = 'http://127.0.0.1:5178';
-const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', '--host', '127.0.0.1', '--port', '5178', '--strictPort'], { stdio: 'inherit' });
+const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--host', '127.0.0.1', '--port', '5178', '--strictPort'], { stdio: 'inherit' });
 let runner;
 const stop = () => { runner?.kill(); server.kill(); };
 process.on('SIGINT', () => { stop(); process.exitCode = 130; });

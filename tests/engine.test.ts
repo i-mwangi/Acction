@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { company, breakdown, signals, contacts } from '../src/data/manufacturing.ts';
-import { scoreAccount } from '../src/engine/accountScorer.ts';
-import { sequenceSignals } from '../src/engine/sequenceReasoner.ts';
-import { evaluateProspect } from '../src/engine/prospect.ts';
-import { resolveEntity, jaroWinkler } from '../src/engine/resolveEntity.ts';
+import { company, breakdown, signals, contacts } from '../src/data/manufacturing';
+import { scoreAccount } from '../src/engine/accountScorer';
+import { sequenceSignals } from '../src/engine/sequenceReasoner';
+import { evaluateProspect } from '../src/engine/prospect';
+import { resolveEntity, jaroWinkler } from '../src/engine/resolveEntity';
 const asOf = '2026-12-05';
 
 test('weighted score is computed and responds to breakdown changes', () => {

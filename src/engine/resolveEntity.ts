@@ -1,4 +1,4 @@
-import type { Company, Identity } from './types.ts';
+import type { Company, Identity } from './types';
 
 const normalize = (value: string) => value.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
 export const normalizeName = (value: string) => normalize(value).split(' ').filter(token => !['llc', 'inc', 'corp', 'ltd', 'co', 'lp', 'llp', 'holdings', 'group'].includes(token)).join(' ');

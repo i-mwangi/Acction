@@ -1,4 +1,4 @@
-import type { Breakdown, Company, Contact, Signal } from '../engine/types.ts';
+import type { Breakdown, Company, Contact, Signal } from '../engine/types';
 
 export const company: Company = { companyId: 'comp_sorrelwick', name: 'Sorrelwick Cold Storage LLC', domain: 'sorrelwick.example', vertical: 'Manufacturing', isSampleData: true };
 export const breakdown: Breakdown = { firmographic: 95, timing: 98, proof: 95, role: 90, technographic: 85, pain: 90, relationship: 92 };

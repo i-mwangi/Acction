@@ -1,10 +1,10 @@
-import type { Workspace } from '../data/workspace.ts';
-import type { Breakdown, Category, Company, Contact, Signal, Vertical } from '../engine/types.ts';
-import { dimensions, verticals } from '../engine/types.ts';
-import { defaultWeights } from '../engine/accountScorer.ts';
-import { workspaceView } from './service.ts';
-import { resolveEntity } from '../engine/resolveEntity.ts';
-import { sequenceSignals } from '../engine/sequenceReasoner.ts';
+import type { Workspace } from '../data/workspace';
+import type { Breakdown, Category, Company, Contact, Signal, Vertical } from '../engine/types';
+import { dimensions, verticals } from '../engine/types';
+import { defaultWeights } from '../engine/accountScorer';
+import { workspaceView } from './service';
+import { resolveEntity } from '../engine/resolveEntity';
+import { sequenceSignals } from '../engine/sequenceReasoner';
 
 const clean = (value: unknown, name: string, max = 200) => { if (typeof value !== 'string' || !value.trim() || value.length > max) throw new Error(`Invalid ${name}`); return value.trim(); };
 export function selectedCompanies(state: Workspace, ids: unknown): string[] {

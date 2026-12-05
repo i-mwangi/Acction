@@ -1,6 +1,6 @@
-import type { Breakdown, Company, Signal } from './types.ts';
-import { scoreAccount } from './accountScorer.ts';
-import { sequenceSignals } from './sequenceReasoner.ts';
+import type { Breakdown, Company, Signal } from './types';
+import { scoreAccount } from './accountScorer';
+import { sequenceSignals } from './sequenceReasoner';
 
 export function evaluateProspect(company: Company, signals: Signal[], breakdown: Breakdown, asOf: string, weights?: Breakdown) {
   const sequence = sequenceSignals(company.companyId, signals, asOf);

@@ -1,5 +1,5 @@
-import type { Workspace } from './workspace.ts';
-import type { Company, Signal, Vertical } from '../engine/types.ts';
+import type { Workspace } from './workspace';
+import type { Company, Signal, Vertical } from '../engine/types';
 
 const pack: { id: string; name: string; vertical: Vertical; role: string; events: [Signal['category'], string, Signal['sourceType']][] }[] = [
   { id: 'comp_copperlane', name: 'Copperlane Payments', vertical: 'Fintech', role: 'Head of Payments', events: [['operations', 'State money-transmitter registration approved', 'government'], ['contracts', 'Banking-as-a-service agreement awarded', 'contract_award']] },

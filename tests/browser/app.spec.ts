@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 test.beforeEach(async ({ page }) => {
-  await page.clock.install({ time: new Date('2026-12-05T09:00:00Z') });
+  await page.clock.setFixedTime(new Date('2026-12-05T09:00:00Z'));
   await page.goto('/');
   await page.getByRole('button', { name: /Try a sample/ }).click();
   await page.getByRole('button', { name: 'Prospects', exact: true }).click();
@@ -18,6 +18,7 @@ test('live signal promotes account, persists reload, and opens an evidence-cited
   await expect(row.getByText('Watchlist', { exact: true })).toHaveCount(0);
   await expect(row.getByText('Feb 3, 2027', { exact: false })).toBeVisible();
   await page.reload();
+  await page.getByRole('button', { name: 'Prospects', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Simulate Incoming Signal' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Gorvelby Frozen Foods LLC' }).click();
   await page.getByRole('tab', { name: 'Signals', exact: true }).click();
@@ -73,4 +74,75 @@ test('small viewport keeps the page usable with a horizontally scrollable queue'
   await expect(page.getByRole('heading', { name: /Prospects 9 prospects/ })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.screenshot({ path: 'test-results/mobile-command-center.png', fullPage: true });
+});
+
+test('Home command uses selected ICP and retains a recent conversation after reload', async ({ page }) => {
+  await page.getByRole('button', { name: 'Home', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Primary ICP', exact: true }).selectOption('Fintech');
+  await page.getByRole('textbox', { name: 'Ask your signal analyst' }).fill('Find me 12 leads in my ICP');
+  await page.getByRole('button', { name: 'Send command' }).click();
+  await expect(page.locator('.command-answer')).toContainText('1 evidence-qualified prospect available in Fintech');
+  await expect(page.locator('.command-answer')).toContainText('no additional accounts invented');
+  await expect(page.locator('.answer-accounts')).toContainText('Copperlane Payments');
+  await page.screenshot({ path: 'test-results/home.png', fullPage: true });
+  await page.reload();
+  await expect(page.locator('.recent-list').getByRole('button', { name: 'Find me 12 leads in my ICP' })).toBeVisible();
+});
+
+test('bulk selection creates a list and a draft sequence with enforced safeguards', async ({ page }) => {
+  await page.getByRole('checkbox', { name: 'Select Sorrelwick Cold Storage LLC', exact: true }).check();
+  await page.getByRole('button', { name: 'Add to list', exact: true }).click();
+  await page.getByRole('textbox', { name: 'List name', exact: true }).fill('Priority buyers');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Filter by list' }).selectOption({ label: 'Priority buyers' });
+  await expect(page.getByRole('row').filter({ hasText: 'Sorrelwick Cold Storage LLC' })).toBeVisible();
+  await expect(page.getByRole('row').filter({ hasText: 'Gorvelby Frozen Foods LLC' })).toHaveCount(0);
+  await page.getByRole('checkbox', { name: 'Select Sorrelwick Cold Storage LLC', exact: true }).check();
+  await page.getByRole('button', { name: 'Add to sequence', exact: true }).click();
+  await page.getByRole('textbox', { name: 'Sequence name', exact: true }).fill('Commissioning outreach');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await page.getByRole('button', { name: /Tasks \/ Sequences/ }).click();
+  await expect(page.getByRole('heading', { name: 'Commissioning outreach' })).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'Automation for Commissioning outreach' })).toHaveValue('draft');
+  await expect(page.getByRole('checkbox', { name: 'Enable sequence' })).not.toBeChecked();
+  await expect(page.getByRole('checkbox', { name: 'Auto-stop on reply' })).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: 'Auto-stop on reply' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Record reply & stop' }).click();
+  await expect(page.getByText('Stopped', { exact: true })).toBeVisible();
+});
+
+test('CSV import adds an unverified watchlist lead and CSV export downloads data', async ({ page }) => {
+  const csv = 'company,domain,vertical,person,title,email,phone\nTest Forge Foods,test-forge.example,Manufacturing,Pat Demo,Plant Manager,pat@test-forge.example,+1-202-555-0100';
+  await page.getByLabel('Import leads CSV').setInputFiles({ name: 'leads.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
+  const row = page.getByRole('row').filter({ hasText: 'Test Forge Foods' });
+  await expect(row).toContainText('Watchlist');
+  await expect(row).toContainText('Unverified');
+  const downloadEvent = page.waitForEvent('download');
+  await page.getByRole('button', { name: /Export CSV/ }).click();
+  const download = await downloadEvent;
+  expect(download.suggestedFilename()).toBe('acction-prospects.csv');
+  expect(await download.failure()).toBeNull();
+});
+
+test('deal outcomes feed sample attribution and remain separate from real outcomes', async ({ page }) => {
+  await page.getByRole('button', { name: 'Sorrelwick Cold Storage LLC', exact: true }).click();
+  await page.getByRole('button', { name: 'Closed Won', exact: true }).click();
+  await expect(page.getByText('Closed Won recorded with a snapshot of its evidence.', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Insights', exact: true }).click();
+  await expect(page.locator('.outcome-row')).toContainText('Sorrelwick Cold Storage LLC');
+  await expect(page.locator('.attribution-grid')).toContainText('100%');
+  await expect(page.getByRole('button', { name: 'Apply to sample ICP' })).toBeDisabled();
+  await page.getByRole('checkbox', { name: 'Sample outcomes only' }).uncheck();
+  await expect(page.locator('.outcome-row')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Apply learned ICP weights' })).toBeDisabled();
+});
+
+test('Slack preview is downloadable and does not send a webhook', async ({ page }) => {
+  const externalPosts: string[] = [];
+  page.on('request', request => { if (request.method() === 'POST' && !request.url().startsWith('http://127.0.0.1')) externalPosts.push(request.url()); });
+  await page.getByRole('button', { name: /Tasks \/ Sequences/ }).click();
+  await page.getByRole('button', { name: 'Preview Slack digest' }).click();
+  await expect(page.getByRole('dialog')).toContainText('No webhook has been called');
+  await expect(page.getByRole('dialog').locator('pre')).toContainText('[Sample Data]');
+  expect(externalPosts).toEqual([]);
 });

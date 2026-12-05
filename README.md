@@ -8,7 +8,7 @@ Instead of treating a single clue as buying intent, the engine looks for recent 
 
 The application is registered in the **Acction** Atlassian Developer Space, with development, staging, and production environments. The registered app ID is in `manifest.yml`.
 
-The local workspace and deterministic workflows are implemented. Forge agent/tool declarations and graph adapters are in the repository; **deployment, installation, and live integration checks are still pending**. Registration alone does not enable Rovo, MCP access, or Teamwork Graph on a site.
+The local workspace and deterministic workflows are implemented. **Acction 2.0.0 is deployed to the Forge development environment** and authenticated Forge lint passes. Site installation and live Rovo/MCP/Teamwork Graph checks are separate from deployment and must be completed before claiming the integrations are ready.
 
 | Capability | Current behavior |
 | --- | --- |
@@ -24,7 +24,7 @@ The local workspace and deterministic workflows are implemented. Forge agent/too
 
 ## Local setup
 
-Use **Node.js 24.22.1 or a later supported 24.x release** to satisfy the bundled Forge CLI 16 requirements. The app runtime is Forge `nodejs24.x`.
+Use **Node.js 24.22.1 or a later supported 24.x release** to satisfy Forge CLI 16. A project-local Node 24.22.1 runtime is also installed as a development dependency, so `npm run` and `npx forge` can use it without changing system Node. The app runtime is Forge `nodejs24.x`.
 
 ```sh
 git clone https://github.com/i-mwangi/Acction.git
@@ -70,10 +70,12 @@ npm run check:manifest
 npm run test:browser
 ```
 
-- `npm test` runs the engine and workflow suite; the latest completed run passed **28 tests**.
+- `npm test` runs the engine and workflow suite through `tsx`; the latest completed run passed **29 tests**.
 - `typecheck` checks TypeScript; `build` also produces the Custom UI resource in `dist/`.
 - `check:manifest` runs the Forge manifest schema validator. It does not replace authenticated `forge lint`, deployment, or installed-site checks.
-- Browser tests use installed Google Chrome and start a local Vite server on port **5178**. The four-tab UI changes still need their final browser verification. Screenshots and traces are written to ignored `test-results/`.
+- Browser tests use installed Google Chrome and serve the production build on port **5178**. All **10 browser scenarios** pass, including the four-tab flows, signal promotion, merge review, CSV, sequence safeguards, deal attribution, and Slack previews. Screenshots and traces are written to ignored `test-results/`.
+
+The root TypeScript configuration permits backend emission for Forge's `ts-loader`. Type checks use `tsc --noEmit`; local tests and the CLI demo use `tsx` so their extensionless imports also work outside Forge.
 
 ## Forge development setup
 
@@ -86,6 +88,16 @@ npx forge lint
 npx forge deploy --environment development
 npx forge install --environment development
 ```
+
+If you do not have a Jira development site, Forge can provision a demo site containing Jira, Confluence, Jira Service Management, and Rovo:
+
+```sh
+npx forge site provision
+npx forge install --demo-site --product jira --environment development
+npx forge install --demo-site --product confluence --environment development
+```
+
+Demo sites are active for 90 days by default. The CLI displays the assigned site URL and expiry; its generated hostname is separate from your Developer Space name. See [demo-site provisioning](https://developer.atlassian.com/platform/forge/provision-a-demo-development-site/).
 
 Install into Jira, then connect Confluence on the **same development site**. Jira is the required product; Confluence is optional. The app exposes:
 

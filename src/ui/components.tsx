@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { call, getSurface, isPreview } from './transport.ts';
-import type { Prospect, WorkspaceView } from '../app/service.ts';
-import { dimensions } from '../engine/types.ts';
-import { calculateFit, fitOptions, prospectingPains } from '../engine/fitCalculator.ts';
-import type { FitInput, FitKey } from '../engine/fitCalculator.ts';
+import { call, getSurface, isPreview } from './transport';
+import type { Prospect, WorkspaceView } from '../app/service';
+import { dimensions } from '../engine/types';
+import { calculateFit, fitOptions, prospectingPains } from '../engine/fitCalculator';
+import type { FitInput, FitKey } from '../engine/fitCalculator';
 import './styles.css';
 
 type View = WorkspaceView & { issueKey: string | null };

@@ -1,6 +1,6 @@
-import type { Workspace } from '../data/workspace.ts';
-import { workspaceView } from './service.ts';
-import { verticals } from '../engine/types.ts';
+import type { Workspace } from '../data/workspace';
+import { workspaceView } from './service';
+import { verticals } from '../engine/types';
 export function commandPreview(state: Workspace, prompt: string, icp: string, asOf: string) {
   if (!prompt.trim() || prompt.length > 2000) throw new Error('Enter a command of up to 2000 characters');
   const view = workspaceView(state, asOf);

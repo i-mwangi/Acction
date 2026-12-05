@@ -1,13 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { call, getSurface, isPreview, openSignalAnalyst } from './transport.ts';
-import { Profile, Studio } from './components.tsx';
-import type { Prospect, WorkspaceView } from '../app/service.ts';
-import { exportCsv } from '../app/csv.ts';
-import { categoryLabels } from '../app/workflows.ts';
-import type { attribution, proposeWeights } from '../app/workflows.ts';
-import { verticals } from '../engine/types.ts';
-import { dimensions } from '../engine/types.ts';
+import { call, getSurface, isPreview, openSignalAnalyst } from './transport';
+import { Profile, Studio } from './components';
+import type { Prospect, WorkspaceView } from '../app/service';
+import { exportCsv } from '../app/csv';
+import { categoryLabels } from '../app/workflows';
+import type { attribution, proposeWeights } from '../app/workflows';
+import { verticals } from '../engine/types';
+import { dimensions } from '../engine/types';
 import './styles.css';
 import './workspace.css';
 
