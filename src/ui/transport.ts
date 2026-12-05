@@ -44,6 +44,7 @@ export async function call<T = unknown>(name: string, payload: Record<string, un
     case 'slackPreview': return slackDigest(state, asOf) as T;
     case 'refreshWarmPaths': throw new Error('Real Teamwork Graph access requires the installed Forge app. No synthetic paths were added.');
     case 'publishMilestones': throw new Error('Publishing requires an installed app and an admin-connected Teamwork Graph connector.');
+    case 'verifyGraphConnection': throw new Error('Graph verification requires an installed Forge app and a connected graph connector.');
     case 'loadSamples': state = loadSamples(state, asOf); break;
     case 'simulateSignal': state = simulateSignal(state, String(payload.companyId), asOf); break;
     case 'decideReview': state = decideReview(state, String(payload.reviewId), String(payload.decision)); break;

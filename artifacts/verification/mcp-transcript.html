@@ -1,0 +1,96 @@
+<!doctype html><meta charset="utf-8"><title>Acction external Codex MCP verification</title><style>body{background:#151b19;color:#e8eee9;font:16px/1.5 system-ui;margin:40px;max-width:1250px}h1{font-size:34px}h2{color:#a6e4b8;font-size:22px}pre{white-space:pre-wrap;font:14px/1.45 monospace}section{border:1px solid #43554a;border-radius:12px;padding:24px;margin:20px 0}</style><h1>External Codex → Acction Forge MCP</h1><p>Saved live client transcript · December 5, 2026 · one-atlas-mzby.atlassian.net · Sample Data</p><p>Source: mcp-roundtrip.jsonl. This is a readable extract of recorded tool output, not a simulated client screen.</p><section><h2>get_ranked_prospects_development</h2><p>Request {&quot;limit&quot;: 3} · Status: completed</p><pre>[
+  {
+    &quot;companyId&quot;: &quot;comp_sorrelwick&quot;,
+    &quot;name&quot;: &quot;Sorrelwick Cold Storage LLC&quot;,
+    &quot;tier&quot;: &quot;S&quot;,
+    &quot;icpScore&quot;: 92,
+    &quot;confidence&quot;: &quot;High&quot;,
+    &quot;contactWindow&quot;: {
+      &quot;start&quot;: &quot;2026-11-07&quot;,
+      &quot;end&quot;: &quot;2027-01-06&quot;
+    },
+    &quot;isSampleData&quot;: true
+  },
+  {
+    &quot;companyId&quot;: &quot;comp_farrowdene&quot;,
+    &quot;name&quot;: &quot;Farrowdene Foods Inc&quot;,
+    &quot;tier&quot;: &quot;S&quot;,
+    &quot;icpScore&quot;: 90,
+    &quot;confidence&quot;: &quot;Medium&quot;,
+    &quot;contactWindow&quot;: {
+      &quot;start&quot;: &quot;2026-11-30&quot;,
+      &quot;end&quot;: &quot;2027-01-29&quot;
+    },
+    &quot;isSampleData&quot;: true
+  },
+  {
+    &quot;companyId&quot;: &quot;comp_gorvelby&quot;,
+    &quot;name&quot;: &quot;Gorvelby Frozen Foods LLC&quot;,
+    &quot;tier&quot;: &quot;S&quot;,
+    &quot;icpScore&quot;: 90,
+    &quot;confidence&quot;: &quot;Medium&quot;,
+    &quot;contactWindow&quot;: {
+      &quot;start&quot;: &quot;2026-12-05&quot;,
+      &quot;end&quot;: &quot;2027-02-03&quot;
+    },
+    &quot;isSampleData&quot;: true
+  }
+]</pre></section><section><h2>inspect_buyer_timeline_development</h2><p>Request {&quot;companyId&quot;: &quot;comp_sorrelwick&quot;} · Status: completed</p><pre>{
+  &quot;companyId&quot;: &quot;comp_sorrelwick&quot;,
+  &quot;name&quot;: &quot;Sorrelwick Cold Storage LLC&quot;,
+  &quot;tier&quot;: &quot;S&quot;,
+  &quot;icpScore&quot;: 92,
+  &quot;confidence&quot;: &quot;High&quot;,
+  &quot;contactWindow&quot;: {
+    &quot;start&quot;: &quot;2026-11-07&quot;,
+    &quot;end&quot;: &quot;2027-01-06&quot;
+  },
+  &quot;isSampleData&quot;: true,
+  &quot;timeline&quot;: [
+    {
+      &quot;category&quot;: &quot;money_moving&quot;,
+      &quot;companyId&quot;: &quot;comp_sorrelwick&quot;,
+      &quot;date&quot;: &quot;2026-07-11&quot;,
+      &quot;isSampleData&quot;: true,
+      &quot;signalId&quot;: &quot;loan&quot;,
+      &quot;sourceType&quot;: &quot;loan_filing&quot;,
+      &quot;sourceUrl&quot;: &quot;https://records.example/loan/1&quot;,
+      &quot;title&quot;: &quot;$4.2M equipment loan funded&quot;,
+      &quot;whyItCounts&quot;: &quot;2026-07-11: $4.2M equipment loan funded. This is money moving evidence from loan filing; part of the corroborated recent progression.&quot;
+    },
+    {
+      &quot;category&quot;: &quot;building&quot;,
+      &quot;companyId&quot;: &quot;comp_sorrelwick&quot;,
+      &quot;date&quot;: &quot;2026-07-27&quot;,
+      &quot;isSampleData&quot;: true,
+      &quot;signalId&quot;: &quot;permit&quot;,
+      &quot;sourceType&quot;: &quot;government&quot;,
+      &quot;sourceUrl&quot;: &quot;https://records.example/permit/1&quot;,
+      &quot;title&quot;: &quot;Facility construction permit approved&quot;,
+      &quot;whyItCounts&quot;: &quot;2026-07-27: Facility construction permit approved. This is building evidence from government; part of the corroborated recent progression.&quot;
+    },
+    {
+      &quot;category&quot;: &quot;equipment_and_supply&quot;,
+      &quot;companyId&quot;: &quot;comp_sorrelwick&quot;,
+      &quot;date&quot;: &quot;2026-09-15&quot;,
+      &quot;equipmentArrived&quot;: true,
+      &quot;isSampleData&quot;: true,
+      &quot;signalId&quot;: &quot;arrival&quot;,
+      &quot;sourceType&quot;: &quot;customs&quot;,
+      &quot;sourceUrl&quot;: &quot;https://records.example/customs/1&quot;,
+      &quot;title&quot;: &quot;Refrigeration units arrived&quot;,
+      &quot;whyItCounts&quot;: &quot;2026-09-15: Refrigeration units arrived. This is equipment and supply evidence from customs; part of the corroborated recent progression.&quot;
+    },
+    {
+      &quot;category&quot;: &quot;contracts&quot;,
+      &quot;companyId&quot;: &quot;comp_sorrelwick&quot;,
+      &quot;date&quot;: &quot;2026-11-07&quot;,
+      &quot;isSampleData&quot;: true,
+      &quot;signalId&quot;: &quot;supplier&quot;,
+      &quot;sourceType&quot;: &quot;contract_award&quot;,
+      &quot;sourceUrl&quot;: &quot;https://records.example/contract/1&quot;,
+      &quot;title&quot;: &quot;New packaging supplier contracted&quot;,
+      &quot;whyItCounts&quot;: &quot;2026-11-07: New packaging supplier contracted. This is contracts evidence from contract award; part of the corroborated recent progression.&quot;
+    }
+  ]
+}</pre></section>

@@ -28,3 +28,15 @@ export function milestoneDocuments(prospect: Prospect, owner: string, timestamp:
     'atlassian:document': { type: { category: 'DOCUMENT' as const, mimeType: 'text/plain' }, content: { mimeType: 'text/plain', text: `${signal.date}: ${signal.title}\n${signal.whyItCounts}\nBuying window: ${prospect.contactWindow?.start ?? 'unavailable'} to ${prospect.contactWindow?.end ?? 'unavailable'}\nSource: ${signal.sourceUrl}` } },
   }));
 }
+
+// A private connectivity marker, never a prospect or evidence of real buying intent.
+export function verificationMilestone(owner: string, timestamp: string) {
+  if (!owner) throw new Error('Authenticated owner required');
+  return {
+    schemaVersion: '1.0', id: `acction-verification-${owner}`, updateSequenceNumber: Date.parse(timestamp),
+    displayName: 'Acction graph verification — Sample Data',
+    url: 'https://github.com/i-mwangi/Acction', createdAt: timestamp, lastUpdatedAt: timestamp,
+    permissions: [{ accessControls: [{ principals: [{ type: 'USER' as const, atlassianAccountId: owner }] }] }],
+    'atlassian:document': { type: { category: 'DOCUMENT' as const, mimeType: 'text/plain' }, content: { mimeType: 'text/plain', text: 'Sample Data. Integration verification only; not a real account or buying signal.\nExample buying window: 2026-12-05 to 2027-02-03.' } },
+  };
+}

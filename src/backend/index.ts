@@ -9,7 +9,7 @@ import type { KnowledgePage } from '../engine/knowledge';
 import { workflowActions, workflowMutation } from '../app/actions';
 import { attribution, proposeWeights, slackDigest } from '../app/workflows';
 import { commandPreview } from '../app/commands';
-import { refreshWarmPaths, publishMilestones } from './graph';
+import { refreshWarmPaths, publishMilestones, verifyGraphConnection } from './graph';
 
 const resolver = new Resolver();
 type Request = { payload: Record<string, unknown>; context: { accountId?: string; moduleKey?: string; extension?: { issue?: { key?: string } } } };
@@ -79,4 +79,5 @@ resolver.define('runCommand', async (request: Request) => {
 });
 resolver.define('refreshWarmPaths', async (request: Request) => response(request, await refreshWarmPaths(request.context, text(request.payload.companyId), String(request.payload.documentAri))));
 resolver.define('publishMilestones', async (request: Request) => response(request, await publishMilestones(request.context, text(request.payload.companyId))));
+resolver.define('verifyGraphConnection', async (request: Request) => response(request, await verifyGraphConnection(request.context, request.payload.confirmed)));
 export const handler = resolver.getDefinitions();

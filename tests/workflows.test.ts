@@ -5,10 +5,20 @@ import { loadSamples, workspaceView } from '../src/app/service';
 import { addLead, addToList, applyLearning, attribution, createSequence, ingestSignal, proposeWeights, recordOutcome, sendingGuard, slackDigest, stopSequenceOnEvent, updateSequence } from '../src/app/workflows';
 import { importCsv, exportCsv, parseCsv } from '../src/app/csv';
 import { commandPreview } from '../src/app/commands';
-import { collaborationPaths, milestoneDocuments } from '../src/integrations/graphSupport';
+import { collaborationPaths, milestoneDocuments, verificationMilestone } from '../src/integrations/graphSupport';
 import { dimensions } from '../src/engine/types';
 const asOf = '2026-12-05';
 const seed = () => loadSamples(emptyWorkspace(), asOf);
+
+test('graph verification is a private labeled marker separate from prospect evidence', () => {
+  const marker = verificationMilestone('viewer-a', '2026-12-05T00:00:00Z');
+  assert.match(marker.displayName, /Sample Data/);
+  assert.match(marker['atlassian:document'].content.text, /not a real account or buying signal/);
+  assert.equal(marker.id, 'acction-verification-viewer-a');
+  assert.deepEqual(marker.permissions, [{ accessControls: [{ principals: [{ type: 'USER', atlassianAccountId: 'viewer-a' }] }] }]);
+  assert.throws(() => verificationMilestone('', '2026-12-05T00:00:00Z'));
+  assert.throws(() => milestoneDocuments(workspaceView(seed(), asOf).accounts[0], 'viewer-a', '2026-12-05T00:00:00Z'));
+});
 test('multi-vertical pack is idempotent and all seeded entities and evidence are labeled', () => {
   const state = seed();
   assert.equal(new Set(state.companies.map(company => company.vertical)).size, 6);

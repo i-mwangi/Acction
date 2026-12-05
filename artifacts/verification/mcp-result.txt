@@ -1,0 +1,18 @@
+Both Acction development calls succeeded. The ranked call returned three prospects with `limit: 3`, and the timeline inspection for `comp_sorrelwick` matched its ranked entry. All three records were labeled sample data as of `2026-12-05`.
+
+| Rank | Prospect | Tier | ICP score | Confidence | Window start | Window end |
+|---|---|---|---:|---|---|---|
+| 1 | Sorrelwick Cold Storage LLC (`comp_sorrelwick`) | S | 92 | High | `2026-11-07` | `2027-01-06` |
+| 2 | Farrowdene Foods Inc (`comp_farrowdene`) | S | 90 | Medium | `2026-11-30` | `2027-01-29` |
+| 3 | Gorvelby Frozen Foods LLC (`comp_gorvelby`) | S | 90 | Medium | `2026-12-05` | `2027-02-03` |
+
+| Prospect | Signal date | Evidence | Returned URL |
+|---|---|---|---|
+| Sorrelwick | `2026-07-11` | $4.2M equipment loan funded | <https://records.example/loan/1> |
+| Sorrelwick | `2026-07-27` | Facility construction permit approved | <https://records.example/permit/1> |
+| Sorrelwick | `2026-09-15` | Refrigeration units arrived | <https://records.example/customs/1> |
+| Sorrelwick | `2026-11-07` | New packaging supplier contracted | <https://records.example/contract/1> |
+| Farrowdene | `2026-10-31` | Food production facility expansion approved | <https://records.example/comp_farrowdene/building> |
+| Farrowdene | `2026-11-30` | Imported filling line arrived | <https://records.example/comp_farrowdene/equipment_and_supply> |
+| Gorvelby | `2026-11-15` | $1.4M equipment loan funded | <https://records.example/comp_gorvelby/money_moving> |
+| Gorvelby | `2026-12-05` | Freezing production equipment landed via customs | <https://records.example/customs/gorvelby-demo> |

@@ -1,7 +1,7 @@
 import api from '@forge/api';
 import { kvs } from '@forge/kvs';
 import { graph } from '@forge/teamwork-graph';
-import { contributorsQuery, collaborationPaths, milestoneDocuments } from '../integrations/graphSupport';
+import { contributorsQuery, collaborationPaths, milestoneDocuments, verificationMilestone } from '../integrations/graphSupport';
 import { readWorkspace, changeWorkspace } from './repository';
 import type { UserContext } from './repository';
 import { workspaceView } from '../app/service';
@@ -15,6 +15,7 @@ export async function refreshWarmPaths(context: UserContext, companyId: string, 
   const response = await api.asUser().requestTeamworkGraph(contributorsQuery, { id: documentAri });
   if (!response.ok) throw new Error(`Teamwork Graph access failed (${response.status})`);
   const body = await response.json();
+  if (body.errors?.length) console.error('Acction contributor query rejected', JSON.stringify(body.errors.map((error: { message?: string; extensions?: { errorType?: string; classification?: string } }) => ({ message: error.message, errorType: error.extensions?.errorType, classification: error.extensions?.classification }))));
   const paths = collaborationPaths(body, documentAri, accountIdFromContext(context));
   if (body.data?.confluencePageContributors?.pageInfo?.hasNextPage) throw new Error('This page has more than 25 contributors; choose a more specific account document before adding paths');
   return changeWorkspace(context, current => ({ ...current,
@@ -39,4 +40,21 @@ export async function onConnectionChange(event: { body?: { action: string; conne
   if (body.action === 'DELETED') { if (await kvs.get('graph:active-connection') === body.connectionId) await kvs.delete('graph:active-connection'); }
   else await kvs.set('graph:active-connection', body.connectionId);
   return { success: true };
+}
+
+export async function verifyGraphConnection(context: UserContext, confirmed: unknown) {
+  if (confirmed !== true) throw new Error('Confirm the private verification marker before testing graph writes');
+  const owner = accountIdFromContext(context);
+  const connectionId = await kvs.get<string>('graph:active-connection');
+  if (!connectionId) throw new Error('Connect the Acction Buying Windows graph connector first');
+  const marker = verificationMilestone(owner, new Date().toISOString());
+  const written = await graph.setObjects({ connectionId, objects: [marker], properties: { source: 'acction-verification', ownerAccountId: owner } });
+  if (!written.success || written.results?.rejected?.length || !written.results?.accepted?.length) {
+    console.error('Acction graph verification write failed', JSON.stringify(written));
+    throw new Error('Graph did not accept the verification marker; see Forge logs');
+  }
+  const read = await graph.getObjectByExternalId({ connectionId, objectType: 'atlassian:document', externalId: marker.id });
+  if (!read.success || read.object?.id !== marker.id) throw new Error('Marker was accepted but read-back is not ready; retry verification');
+  console.info('Acction graph verification passed', JSON.stringify({ objectId: marker.id, accepted: true, readBack: true, isSampleData: true }));
+  return readWorkspace(context);
 }
