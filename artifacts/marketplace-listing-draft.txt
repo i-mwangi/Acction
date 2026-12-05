@@ -41,11 +41,15 @@ Development 2.4.0; production 3.0.0 licensed deployment. Independent Forge envir
 External Codex MCP verified; graph contributors verified; private verification milestone accepted and read back.
 Earlier unlicensed 2.1.0 public-link installation and clean-site repeat-safe seeding verified on acction-qa.atlassian.net. Licensed 3.0.0 installation still needs an active license/trial check.
 
-NOT YET COMPLETED
-Marketplace publisher Acction Labs is public (vendor ID 352279255). Licensed production 3.0.0 deployed. Listing wizard contains app details, three product highlights, release notes, support and approved Bonterms EULA. Final Publisher Agreement confirmation is pending; pricing controls have not yet been reached. No review ticket exists yet.
+SUBMISSION STATUS
+Submitted December 5, 2026. Acction 3.0.0 is pending Atlassian approval.
+Review ticket: https://ecosystem.atlassian.net/browse/ECOHELP-193731
+Marketplace app: https://marketplace.atlassian.com/apps/1825122131
+Publisher Acction Labs (vendor 352279255).
+Marketplace confirmed: Your pricing was saved. All per-user tiers are USD 1/month; up to 10 users is USD 10/month. Single and multi-instance rates match. Annual is automatically 10 times monthly. The app is not yet approved/published. Licensed fresh-site installation remains to be verified with an active license/trial.
 
 APPROVED COMMERCIAL MODEL (December 5, 2026)
-Paid via Atlassian. Proposed launch pricing approved: USD 1 per Jira user/month, USD 10/month for the 1–10 user tier; annual at 10 times monthly where tier controls permit. Pricing has not yet been entered or published.
+Paid via Atlassian. Proposed launch pricing approved: USD 1 per Jira user/month, USD 10/month for the 1–10 user tier; annual at 10 times monthly where tier controls permit. Pricing is saved; app approval/publication is pending.
 
 PUBLISHER
 Acction Labs: https://marketplace.atlassian.com/vendors/352279255/

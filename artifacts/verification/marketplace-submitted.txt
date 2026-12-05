@@ -1,0 +1,318 @@
+Verified December 5, 2026
+Review ticket: https://ecosystem.atlassian.net/browse/ECOHELP-193731
+Listing: https://marketplace.atlassian.com/apps/1825122131
+- banner:
+  - link "Atlassian Marketplace Logo":
+    - /url: /
+    - img "Atlassian Marketplace Logo"
+  - img "Menu"
+  - button "search-button":
+    - img "search icon"
+    - generic: Search
+- main:
+  - link "Acction Labs":
+    - /url: /manage/vendors/352279255
+  - heading "Acction" [level=1]
+  - link "View app":
+    - /url: /apps/1825122131
+    - generic: View app
+  - img "warning"
+  - paragraph:
+    - text: This app is
+    - link "pending approval":
+      - /url: https://ecosystem.atlassian.net/browse/ECOHELP-193731
+    - text: by Atlassian and cannot be edited
+  - list:
+    - link "Versions":
+      - /url: /manage/apps/1825122131/versions
+    - link "Details":
+      - /url: /manage/apps/1825122131/details
+    - link "Pricing":
+      - /url: /manage/apps/1825122131/pricing
+    - link "Privacy & Security":
+      - /url: /manage/apps/1825122131/privacy-and-security
+    - link "Active installations":
+      - /url: /manage/apps/1825122131/analytics
+    - link "Downloads":
+      - /url: /manage/apps/1825122131/downloads
+  - heading "Cloud Pricing" [level=2]
+  - text: Create pricing plans for your apps. This information will be displayed on your app details page in Marketplace listing.
+  - link "Learn more about app pricing and billing":
+    - /url: https://developer.atlassian.com/platform/marketplace/pricing-payment-and-billing/
+  - img "success"
+  - generic: Your pricing was saved.
+  - heading "Set pricing" [level=2]
+  - button "Edit pricing Edit pricing":
+    - img "Edit pricing"
+    - generic: Edit pricing
+  - table:
+    - rowgroup:
+      - row "User tier Single instance price (per user/month) info icon Total single instance monthly price (in USD) Multi-instance price (per user/month) info icon Total multi-instance monthly price":
+        - columnheader "User tier":
+          - generic: User tier
+        - columnheader
+        - columnheader "Single instance price (per user/month) info icon":
+          - text: Single instance price (per user/month)
+          - img "info icon"
+        - columnheader
+        - columnheader "Total single instance monthly price (in USD)":
+          - generic: Total single instance monthly price (in USD)
+        - columnheader "Multi-instance price (per user/month) info icon":
+          - text: Multi-instance price (per user/month)
+          - img "info icon"
+        - columnheader "Total multi-instance monthly price":
+          - generic: Total multi-instance monthly price
+    - rowgroup:
+      - row "Upto 10 (flat rate)1 USD 10 USD 10 USD 10 up to USD 10":
+        - cell "Upto 10 (flat rate)1":
+          - text: Upto 10 (flat rate)
+          - superscript: "1"
+        - cell
+        - cell "USD 10":
+          - generic: USD 10
+        - cell
+        - cell "USD 10"
+        - cell "USD 10":
+          - generic: USD 10
+        - cell "up to USD 10"
+      - row "1-1002 USD 1 up to USD 100 USD 1 up to USD 100":
+        - cell "1-1002":
+          - text: 1-100
+          - superscript: "2"
+        - cell
+        - cell "USD 1":
+          - generic: USD 1
+        - cell
+        - cell "up to USD 100"
+        - cell "USD 1":
+          - generic: USD 1
+        - cell "up to USD 100"
+      - row "101-250 USD 1 up to USD 250 USD 1 up to USD 250":
+        - cell "101-250"
+        - cell
+        - cell "USD 1":
+          - generic: USD 1
+        - cell
+        - cell "up to USD 250"
+        - cell "USD 1":
+          - generic: USD 1
+        - cell "up to USD 250"
+      - row "251-1000 USD 1 up to USD 1000 USD 1 up to USD 1000":
+        - cell "251-1000"
+        - cell
+        - cell "USD 1":
+          - generic: USD 1
+        - cell
+        - cell "up to USD 1000"
+        - cell "USD 1":
+          - generic: USD 1
+        - cell "up to USD 1000"
+      - row "1001-2500 USD 1 up to USD 2500 USD 1 up to USD 2500":
+        - cell "1001-2500"
+        - cell
+        - cell "USD 1":
+          - generic: USD 1
+        - cell
+        - cell "up to USD 2500"
+        - cell "USD 1":
+          - generic: USD 1
+        - cell "up to USD 2500"
+      - row "2501-5000 USD 1 up to USD 5000 USD 1 up to USD 5000":
+        - cell "2501-5000"
+        - cell
+        - cell "USD 1":
+          - generic: USD 1
+        - cell
+        - cell "up to USD 5000"
+        - cell "USD 1":
+          - generic: USD 1
+        - cell "up to USD 5000"
+      - row "5001-7500 USD 1 up to USD 7500 USD 1 up to USD 7500":
+        - cell "5001-7500"
+        - cell
+        - cell "USD 1":
+          - generic: USD 1
+        - cell
+        - cell "up to USD 7500"
+        - cell "USD 1":
+          - generic: USD 1
+        - cell "up to USD 7500"
+      - row "7501-10000 USD 1 up to USD 10000 USD 1 up to USD 10000":
+        - cell "7501-10000"
+        - cell
+        - cell "USD 1":
+          - generic: USD 1
+        - cell
+        - cell "up to USD 10000"
+        - cell "USD 1":
+          - generic: USD 1
+        - cell "up to USD 10000"
+      - row "10001-15000 USD 1 up to USD 15000 USD 1 up to USD 15000":
+        - cell "10001-15000"
+        - cell
+        - cell "USD 1":
+          - generic: USD 1
+        - cell
+        - cell "up to USD 15000"
+        - cell "USD 1":
+          - generic: USD 1
+        - cell "up to USD 15000"
+      - row "15001-20000 USD 1 up to USD 20000 USD 1 up to USD 20000":
+        - cell "15001-20000"
+        - cell
+        - cell "USD 1":
+          - generic: USD 1
+        - cell
+        - cell "up to USD 20000"
+        - cell "USD 1":
+          - generic: USD 1
+        - cell "up to USD 20000"
+      - row "20001-25000 USD 1 up to USD 25000 USD 1 up to USD 25000":
+        - cell "20001-25000"
+        - cell
+        - cell "USD 1":
+          - generic: USD 1
+        - cell
+        - cell "up to USD 25000"
+        - cell "USD 1":
+          - generic: USD 1
+        - cell "up to USD 25000"
+      - row "25001-30000 USD 1 up to USD 30000 USD 1 up to USD 30000":
+        - cell "25001-30000"
+        - cell
+        - cell "USD 1":
+          - generic: USD 1
+        - cell
+        - cell "up to USD 30000"
+        - cell "USD 1":
+          - generic: USD 1
+        - cell "up to USD 30000"
+      - row "30001-35000 USD 1 up to USD 35000 USD 1 up to USD 35000":
+        - cell "30001-35000"
+        - cell
+        - cell "USD 1":
+          - generic: USD 1
+        - cell
+        - cell "up to USD 35000"
+        - cell "USD 1":
+          - generic: USD 1
+        - cell "up to USD 35000"
+      - row "35001-40000 USD 1 up to USD 40000 USD 1 up to USD 40000":
+        - cell "35001-40000"
+        - cell
+        - cell "USD 1":
+          - generic: USD 1
+        - cell
+        - cell "up to USD 40000"
+        - cell "USD 1":
+          - generic: USD 1
+        - cell "up to USD 40000"
+      - row "40001-45000 USD 1 up to USD 45000 USD 1 up to USD 45000":
+        - cell "40001-45000"
+        - cell
+        - cell "USD 1":
+          - generic: USD 1
+        - cell
+        - cell "up to USD 45000"
+        - cell "USD 1":
+          - generic: USD 1
+        - cell "up to USD 45000"
+      - row "45001-50000 USD 1 up to USD 50000 USD 1 up to USD 50000":
+        - cell "45001-50000"
+        - cell
+        - cell "USD 1":
+          - generic: USD 1
+        - cell
+        - cell "up to USD 50000"
+        - cell "USD 1":
+          - generic: USD 1
+        - cell "up to USD 50000"
+      - row "50001-60000 USD 1 up to USD 60000 USD 1 up to USD 60000":
+        - cell "50001-60000"
+        - cell
+        - cell "USD 1":
+          - generic: USD 1
+        - cell
+        - cell "up to USD 60000"
+        - cell "USD 1":
+          - generic: USD 1
+        - cell "up to USD 60000"
+      - row "60001-70000 USD 1 up to USD 70000 USD 1 up to USD 70000":
+        - cell "60001-70000"
+        - cell
+        - cell "USD 1":
+          - generic: USD 1
+        - cell
+        - cell "up to USD 70000"
+        - cell "USD 1":
+          - generic: USD 1
+        - cell "up to USD 70000"
+      - row "70001-80000 USD 1 up to USD 80000 USD 1 up to USD 80000":
+        - cell "70001-80000"
+        - cell
+        - cell "USD 1":
+          - generic: USD 1
+        - cell
+        - cell "up to USD 80000"
+        - cell "USD 1":
+          - generic: USD 1
+        - cell "up to USD 80000"
+      - row "80001-90000 USD 1 up to USD 90000 USD 1 up to USD 90000":
+        - cell "80001-90000"
+        - cell
+        - cell "USD 1":
+          - generic: USD 1
+        - cell
+        - cell "up to USD 90000"
+        - cell "USD 1":
+          - generic: USD 1
+        - cell "up to USD 90000"
+      - row "90001-100000 USD 1 up to USD 100000 USD 1 up to USD 100000":
+        - cell "90001-100000"
+        - cell
+        - cell "USD 1":
+          - generic: USD 1
+        - cell
+        - cell "up to USD 100000"
+        - cell "USD 1":
+          - generic: USD 1
+        - cell "up to USD 100000"
+  - list:
+    - text: Customers with up to 10 users pay a flat monthly rate regardless of their number of registered users. The minimum price is
+    - strong: USD 0.01/month
+    - text: .
+    - text: Customers with more than 10 users pay a per-user rate for all the users that fall that range. The minimum price is
+    - strong: USD 0.01/user/month
+    - text: .
+    - text: Annual pricing is tiered and calculated automatically at
+    - strong: 10 times the monthly rate
+    - text: .
+    - listitem: Customers with multi-instance will be billed annually.
+    - text: Pricing changes take effect after
+    - strong: 24 hours
+    - text: .
+    - text: Once a pricing change is effective, new customers pay updated prices
+    - strong: immediately
+    - text: ", and existing customers pay in accordance with the"
+    - link "pricing, payment and billing policy (open in new window)":
+      - /url: https://developer.atlassian.com/platform/marketplace/pricing-payment-and-billing/
+      - text: pricing, payment and billing policy
+    - text: .
+    - listitem: All prices are in USD.
+  - checkbox "Let Atlassian Solution Partners purchase your app at a discount to resell to customers. More about Atlassian resellers. (open in new window)" [checked] [disabled]
+  - text: Let Atlassian Solution Partners purchase your app at a discount to resell to customers.
+  - link "More about Atlassian resellers. (open in new window)":
+    - /url: https://developer.atlassian.com/platform/marketplace/pricing-payment-and-billing/#how-do-atlassian-resellers-work-
+    - text: More about Atlassian resellers.
+- contentinfo:
+  - link "atlassian logo":
+    - /url: https://www.atlassian.com
+  - navigation:
+    - list:
+      - link "Archived apps":
+        - /url: /archive
+      - link "Privacy":
+        - /url: https://www.atlassian.com/legal/privacy-policy
+      - link "Terms of use":
+        - /url: https://www.atlassian.com/licensing/marketplace/termsofuse
+      - listitem: © 2026 Atlassian
