@@ -1,0 +1,398 @@
+- status
+- generic: Skip to
+- list:
+  - link "Global navigation":
+    - /url: "#_r2_"
+  - link "Sidebar":
+    - /url: "#side-navigation"
+  - link "Main content":
+    - /url: "#AkMainContent"
+- banner:
+  - dialog "Atlassian cookies and tracking notice , (opens new window)":
+    - generic: Atlassian uses cookies to improve your browsing experience, perform analytics and research, and conduct advertising. Accept all cookies to indicate that you agree to our use of cookies on your device.
+    - link "Atlassian cookies and tracking notice , (opens new window)":
+      - /url: https://www.atlassian.com/legal/cookies
+      - text: Atlassian cookies and tracking notice
+      - generic: ", (opens new window)"
+    - button "Preferences":
+      - generic: Preferences
+    - button "Only necessary":
+      - generic: Only necessary
+    - button "Accept all":
+      - generic: Accept all
+- banner:
+  - button "Expand sidebar":
+    - generic: Expand sidebar
+  - button "Switch sites or apps":
+    - generic: Switch sites or apps
+  - link "Confluence":
+    - /url: /wiki
+  - search:
+    - button "Search":
+      - generic: Search
+  - tabpanel
+  - button "Create":
+    - generic: Create
+  - navigation "Actions":
+    - button "Show more":
+      - generic: Show more
+- main:
+  - iframe [id="iFrameResizer0"]:
+    - banner:
+      - button "Acction Home":
+        - text: a
+        - generic: ↗
+      - navigation "Main navigation":
+        - button "Home":
+          - generic: Home
+        - button "Tasks / Sequences 1":
+          - text: Tasks / Sequences
+          - generic: "1"
+        - button "Prospects":
+          - generic: Prospects
+        - button "Insights":
+          - generic: Insights
+      - button "▱ Try a sample" [disabled]
+      - button "Connections and setup": "?"
+      - generic "Private workspace": A
+    - main:
+      - heading "▥ Prospects 9 prospects" [level=1]:
+        - text: ▥ Prospects
+        - generic: 9 prospects
+      - paragraph: Find the person. Understand the timing. Read the proof.
+      - button "＋ Add lead"
+      - button "↥ Import CSV" [disabled]
+      - button "↧ Export CSV"
+      - button "Import leads CSV"
+      - generic: ⌕
+      - textbox "Search prospects":
+        - /placeholder: Search people or companies…
+      - combobox "Filter by vertical":
+        - option "All verticals" [selected]
+        - option "Manufacturing"
+        - option "Fintech"
+        - option "Legal/Notary"
+        - option "Insurance"
+        - option "Healthcare"
+        - option "Tech Infrastructure"
+      - combobox "Filter by tier":
+        - option "All tiers" [selected]
+        - option "S"
+        - option "A"
+        - option "B"
+        - option "C"
+      - combobox "Filter by list":
+        - option "All lists" [selected]
+      - combobox "Sort prospects":
+        - option "Ranked by tier" [selected]
+        - option "Fit score ↓"
+        - option "Company A–Z"
+      - checkbox "Open window"
+      - text: Open window
+      - generic: Add to
+      - button "Add to list" [disabled]
+      - button "Enrich…" [disabled]
+      - button "Add to sequence" [disabled]
+      - generic: 9 of 9
+      - table "Ranked prospects with contact details and evidence":
+        - caption: Ranked prospects with contact details and evidence
+        - rowgroup:
+          - row "Select all visible prospects Person Company Job title LinkedIn Work email Phone Tier + Fit score Confidence Reason to Buy Contact Window Can introduce Industry":
+            - columnheader "Select all visible prospects":
+              - checkbox "Select all visible prospects"
+            - columnheader "Person"
+            - columnheader "Company"
+            - columnheader "Job title"
+            - columnheader "LinkedIn"
+            - columnheader "Work email"
+            - columnheader "Phone"
+            - columnheader "Tier + Fit score"
+            - columnheader "Confidence"
+            - columnheader "Reason to Buy"
+            - columnheader "Contact Window"
+            - columnheader "Can introduce"
+            - columnheader "Industry"
+        - rowgroup:
+          - 'row "Select Sorrelwick Cold Storage LLC DW Dana Whitfield Sorrelwick Cold Storage LLC sorrelwick.example Sample Data Chief Operating Officer Not enriched d.whitfield@sorrelwick.example Unverified +1-253-555-0194 Unverified S 92/100 High Operational progression: 2026-07-11: $4.2M equipment loan funded; 2026-07-27: Facility construction permit approved; 2026-09-15: Refrigeration units arrived; 2026-11-07: New packaging supplier contracted. Open Nov 7, 2026 – Jan 6, 2027 SO Sam Ortiz Sample relationship Manufacturing"':
+            - cell "Select Sorrelwick Cold Storage LLC":
+              - checkbox "Select Sorrelwick Cold Storage LLC"
+            - cell "DW Dana Whitfield":
+              - generic: DW
+              - button "Dana Whitfield"
+            - cell "Sorrelwick Cold Storage LLC sorrelwick.example Sample Data":
+              - button "Sorrelwick Cold Storage LLC"
+              - generic: sorrelwick.example
+              - generic: Sample Data
+            - cell "Chief Operating Officer"
+            - cell "Not enriched"
+            - cell "d.whitfield@sorrelwick.example Unverified":
+              - text: d.whitfield@sorrelwick.example
+              - generic: Unverified
+            - cell "+1-253-555-0194 Unverified":
+              - text: +1-253-555-0194
+              - generic: Unverified
+            - cell "S 92/100":
+              - generic: S
+              - strong: "92"
+              - text: /100
+            - cell "High":
+              - generic: High
+            - 'cell "Operational progression: 2026-07-11: $4.2M equipment loan funded; 2026-07-27: Facility construction permit approved; 2026-09-15: Refrigeration units arrived; 2026-11-07: New packaging supplier contracted."'
+            - cell "Open Nov 7, 2026 – Jan 6, 2027":
+              - strong: Open
+              - text: Nov 7, 2026
+              - text: – Jan 6, 2027
+            - cell "SO Sam Ortiz Sample relationship":
+              - generic: SO
+              - text: Sam Ortiz
+              - generic: Sample relationship
+            - cell "Manufacturing"
+          - 'row "Select Farrowdene Foods Inc AC Alex Chen Farrowdene Foods Inc farrowdene.example Sample Data Chief Operating Officer Not enriched operations@farrowdene.example Unverified — S 90/100 Medium Operational progression: 2026-10-31: Food production facility expansion approved; 2026-11-30: Imported filling line arrived. Open Nov 30, 2026 – Jan 29, 2027 No evidenced path Manufacturing"':
+            - cell "Select Farrowdene Foods Inc":
+              - checkbox "Select Farrowdene Foods Inc"
+            - cell "AC Alex Chen":
+              - generic: AC
+              - button "Alex Chen"
+            - cell "Farrowdene Foods Inc farrowdene.example Sample Data":
+              - button "Farrowdene Foods Inc"
+              - generic: farrowdene.example
+              - generic: Sample Data
+            - cell "Chief Operating Officer"
+            - cell "Not enriched"
+            - cell "operations@farrowdene.example Unverified":
+              - text: operations@farrowdene.example
+              - generic: Unverified
+            - cell "—"
+            - cell "S 90/100":
+              - generic: S
+              - strong: "90"
+              - text: /100
+            - cell "Medium":
+              - generic: Medium
+            - 'cell "Operational progression: 2026-10-31: Food production facility expansion approved; 2026-11-30: Imported filling line arrived."'
+            - cell "Open Nov 30, 2026 – Jan 29, 2027":
+              - strong: Open
+              - text: Nov 30, 2026
+              - text: – Jan 29, 2027
+            - cell "No evidenced path"
+            - cell "Manufacturing"
+          - 'row "Select Caddlestow Dairy LLC TB Taylor Brooks Caddlestow Dairy LLC caddlestow.example Sample Data Chief Operating Officer Not enriched operations@caddlestow.example Unverified — A 83/100 Medium Operational progression: 2026-10-21: Plant permit closed out; 2026-11-25: Equipment financing recorded. Open Nov 25, 2026 – Feb 23, 2027 No evidenced path Manufacturing"':
+            - cell "Select Caddlestow Dairy LLC":
+              - checkbox "Select Caddlestow Dairy LLC"
+            - cell "TB Taylor Brooks":
+              - generic: TB
+              - button "Taylor Brooks"
+            - cell "Caddlestow Dairy LLC caddlestow.example Sample Data":
+              - button "Caddlestow Dairy LLC"
+              - generic: caddlestow.example
+              - generic: Sample Data
+            - cell "Chief Operating Officer"
+            - cell "Not enriched"
+            - cell "operations@caddlestow.example Unverified":
+              - text: operations@caddlestow.example
+              - generic: Unverified
+            - cell "—"
+            - cell "A 83/100":
+              - generic: A
+              - strong: "83"
+              - text: /100
+            - cell "Medium":
+              - generic: Medium
+            - 'cell "Operational progression: 2026-10-21: Plant permit closed out; 2026-11-25: Equipment financing recorded."'
+            - cell "Open Nov 25, 2026 – Feb 23, 2027":
+              - strong: Open
+              - text: Nov 25, 2026
+              - text: – Feb 23, 2027
+            - cell "No evidenced path"
+            - cell "Manufacturing"
+          - 'row "Select Aster Clinical Network AD Aster Demo Contact Aster Clinical Network aster.example Sample Data VP of Clinical Operations Not enriched buyer@aster.example Unverified +1-202-555-0142 Unverified B 50/100 Medium Operational progression: 2026-11-10: Clinical facility renovation approved; 2026-11-18: Diagnostic equipment shipment arrived. Open Nov 18, 2026 – Jan 17, 2027 No evidenced path Healthcare"':
+            - cell "Select Aster Clinical Network":
+              - checkbox "Select Aster Clinical Network"
+            - cell "AD Aster Demo Contact":
+              - generic: AD
+              - button "Aster Demo Contact"
+            - cell "Aster Clinical Network aster.example Sample Data":
+              - button "Aster Clinical Network"
+              - generic: aster.example
+              - generic: Sample Data
+            - cell "VP of Clinical Operations"
+            - cell "Not enriched"
+            - cell "buyer@aster.example Unverified":
+              - text: buyer@aster.example
+              - generic: Unverified
+            - cell "+1-202-555-0142 Unverified":
+              - text: +1-202-555-0142
+              - generic: Unverified
+            - cell "B 50/100":
+              - generic: B
+              - strong: "50"
+              - text: /100
+            - cell "Medium":
+              - generic: Medium
+            - 'cell "Operational progression: 2026-11-10: Clinical facility renovation approved; 2026-11-18: Diagnostic equipment shipment arrived."'
+            - cell "Open Nov 18, 2026 – Jan 17, 2027":
+              - strong: Open
+              - text: Nov 18, 2026
+              - text: – Jan 17, 2027
+            - cell "No evidenced path"
+            - cell "Healthcare"
+          - row "Select Gorvelby Frozen Foods LLC MR Morgan Reed Gorvelby Frozen Foods LLC gorvelby.example Sample Data Chief Operating Officer Not enriched operations@gorvelby.example Unverified — C 83/100 Watchlist Low Single signal — monitoring for corroborating operational activity ＋ Simulate Incoming Signal Open Nov 15, 2026 – Feb 13, 2027 No evidenced path Manufacturing":
+            - cell "Select Gorvelby Frozen Foods LLC":
+              - checkbox "Select Gorvelby Frozen Foods LLC"
+            - cell "MR Morgan Reed":
+              - generic: MR
+              - button "Morgan Reed"
+            - cell "Gorvelby Frozen Foods LLC gorvelby.example Sample Data":
+              - button "Gorvelby Frozen Foods LLC"
+              - generic: gorvelby.example
+              - generic: Sample Data
+            - cell "Chief Operating Officer"
+            - cell "Not enriched"
+            - cell "operations@gorvelby.example Unverified":
+              - text: operations@gorvelby.example
+              - generic: Unverified
+            - cell "—"
+            - cell "C 83/100 Watchlist":
+              - generic: C
+              - strong: "83"
+              - text: /100
+              - generic: Watchlist
+            - cell "Low":
+              - generic: Low
+            - cell "Single signal — monitoring for corroborating operational activity ＋ Simulate Incoming Signal":
+              - text: Single signal — monitoring for corroborating operational activity
+              - button "＋ Simulate Incoming Signal" [disabled]
+            - cell "Open Nov 15, 2026 – Feb 13, 2027":
+              - strong: Open
+              - text: Nov 15, 2026
+              - text: – Feb 13, 2027
+            - cell "No evidenced path"
+            - cell "Manufacturing"
+          - 'row "Select Copperlane Payments CD Copperlane Demo Contact Copperlane Payments copperlane.example Sample Data Head of Payments Not enriched buyer@copperlane.example Unverified +1-202-555-0142 Unverified C 49/100 Watchlist Medium Operational progression: 2026-11-10: State money-transmitter registration approved; 2026-11-18: Banking-as-a-service agreement awarded. Open Nov 18, 2026 – Feb 16, 2027 No evidenced path Fintech"':
+            - cell "Select Copperlane Payments":
+              - checkbox "Select Copperlane Payments"
+            - cell "CD Copperlane Demo Contact":
+              - generic: CD
+              - button "Copperlane Demo Contact"
+            - cell "Copperlane Payments copperlane.example Sample Data":
+              - button "Copperlane Payments"
+              - generic: copperlane.example
+              - generic: Sample Data
+            - cell "Head of Payments"
+            - cell "Not enriched"
+            - cell "buyer@copperlane.example Unverified":
+              - text: buyer@copperlane.example
+              - generic: Unverified
+            - cell "+1-202-555-0142 Unverified":
+              - text: +1-202-555-0142
+              - generic: Unverified
+            - cell "C 49/100 Watchlist":
+              - generic: C
+              - strong: "49"
+              - text: /100
+              - generic: Watchlist
+            - cell "Medium":
+              - generic: Medium
+            - 'cell "Operational progression: 2026-11-10: State money-transmitter registration approved; 2026-11-18: Banking-as-a-service agreement awarded."'
+            - cell "Open Nov 18, 2026 – Feb 16, 2027":
+              - strong: Open
+              - text: Nov 18, 2026
+              - text: – Feb 16, 2027
+            - cell "No evidenced path"
+            - cell "Fintech"
+          - 'row "Select Meridian Risk Partners MD Meridian Demo Contact Meridian Risk Partners meridian.example Sample Data Chief Risk Officer Not enriched buyer@meridian.example Unverified +1-202-555-0142 Unverified C 49/100 Watchlist Medium Operational progression: 2026-11-10: Employer broker RFP issued; 2026-11-18: Fleet safety coverage expansion registered. Open Nov 18, 2026 – Feb 16, 2027 No evidenced path Insurance"':
+            - cell "Select Meridian Risk Partners":
+              - checkbox "Select Meridian Risk Partners"
+            - cell "MD Meridian Demo Contact":
+              - generic: MD
+              - button "Meridian Demo Contact"
+            - cell "Meridian Risk Partners meridian.example Sample Data":
+              - button "Meridian Risk Partners"
+              - generic: meridian.example
+              - generic: Sample Data
+            - cell "Chief Risk Officer"
+            - cell "Not enriched"
+            - cell "buyer@meridian.example Unverified":
+              - text: buyer@meridian.example
+              - generic: Unverified
+            - cell "+1-202-555-0142 Unverified":
+              - text: +1-202-555-0142
+              - generic: Unverified
+            - cell "C 49/100 Watchlist":
+              - generic: C
+              - strong: "49"
+              - text: /100
+              - generic: Watchlist
+            - cell "Medium":
+              - generic: Medium
+            - 'cell "Operational progression: 2026-11-10: Employer broker RFP issued; 2026-11-18: Fleet safety coverage expansion registered."'
+            - cell "Open Nov 18, 2026 – Feb 16, 2027":
+              - strong: Open
+              - text: Nov 18, 2026
+              - text: – Feb 16, 2027
+            - cell "No evidenced path"
+            - cell "Insurance"
+          - 'row "Select Northgrid Infrastructure ND Northgrid Demo Contact Northgrid Infrastructure northgrid.example Sample Data VP of Infrastructure Not enriched buyer@northgrid.example Unverified +1-202-555-0142 Unverified C 49/100 Watchlist Medium Operational progression: 2026-11-10: Government compute contract awarded; 2026-11-18: Data-center expansion permit approved. Open Nov 18, 2026 – Feb 16, 2027 No evidenced path Tech Infrastructure"':
+            - cell "Select Northgrid Infrastructure":
+              - checkbox "Select Northgrid Infrastructure"
+            - cell "ND Northgrid Demo Contact":
+              - generic: ND
+              - button "Northgrid Demo Contact"
+            - cell "Northgrid Infrastructure northgrid.example Sample Data":
+              - button "Northgrid Infrastructure"
+              - generic: northgrid.example
+              - generic: Sample Data
+            - cell "VP of Infrastructure"
+            - cell "Not enriched"
+            - cell "buyer@northgrid.example Unverified":
+              - text: buyer@northgrid.example
+              - generic: Unverified
+            - cell "+1-202-555-0142 Unverified":
+              - text: +1-202-555-0142
+              - generic: Unverified
+            - cell "C 49/100 Watchlist":
+              - generic: C
+              - strong: "49"
+              - text: /100
+              - generic: Watchlist
+            - cell "Medium":
+              - generic: Medium
+            - 'cell "Operational progression: 2026-11-10: Government compute contract awarded; 2026-11-18: Data-center expansion permit approved."'
+            - cell "Open Nov 18, 2026 – Feb 16, 2027":
+              - strong: Open
+              - text: Nov 18, 2026
+              - text: – Feb 16, 2027
+            - cell "No evidenced path"
+            - cell "Tech Infrastructure"
+          - 'row "Select Vance & Sterling LLP VD Vance Demo Contact Vance & Sterling LLP vance.example Sample Data Director of Legal Operations Not enriched buyer@vance.example Unverified +1-202-555-0142 Unverified C 49/100 Watchlist High Operational progression: 2026-11-10: Law firm combination announced; 2026-11-18: Regional office opening recorded; 2026-11-26: Remote online closing registration approved. Open Nov 26, 2026 – Feb 24, 2027 No evidenced path Legal/Notary"':
+            - cell "Select Vance & Sterling LLP":
+              - checkbox "Select Vance & Sterling LLP"
+            - cell "VD Vance Demo Contact":
+              - generic: VD
+              - button "Vance Demo Contact"
+            - cell "Vance & Sterling LLP vance.example Sample Data":
+              - button "Vance & Sterling LLP"
+              - generic: vance.example
+              - generic: Sample Data
+            - cell "Director of Legal Operations"
+            - cell "Not enriched"
+            - cell "buyer@vance.example Unverified":
+              - text: buyer@vance.example
+              - generic: Unverified
+            - cell "+1-202-555-0142 Unverified":
+              - text: +1-202-555-0142
+              - generic: Unverified
+            - cell "C 49/100 Watchlist":
+              - generic: C
+              - strong: "49"
+              - text: /100
+              - generic: Watchlist
+            - cell "High":
+              - generic: High
+            - 'cell "Operational progression: 2026-11-10: Law firm combination announced; 2026-11-18: Regional office opening recorded; 2026-11-26: Remote online closing registration approved."'
+            - cell "Open Nov 26, 2026 – Feb 24, 2027":
+              - strong: Open
+              - text: Nov 26, 2026
+              - text: – Feb 24, 2027
+            - cell "No evidenced path"
+            - cell "Legal/Notary"

@@ -8,7 +8,11 @@ Instead of treating a single clue as buying intent, the engine looks for recent 
 
 The application is registered in the **Acction** Atlassian Developer Space, with development, staging, and production environments. The registered app ID is in `manifest.yml`.
 
-The local workspace and deterministic workflows are implemented. **Acction 2.2.0 is deployed to Forge development and installed in both Jira and Confluence on a provisioned demo site.** Authenticated Forge lint passes. Live checks verified sample seeding, signal promotion, buyer profiles, shared workspace storage, real Confluence page indexing, and Rovo timeline execution with dated source URLs. External MCP exposure is enabled in the demo site's administration; an external MCP client invocation is not yet verified. Teamwork Graph connector activation and live graph reads/writes remain unverified.
+**Development 2.4.0** is installed on `one-atlas-mzby.atlassian.net`; **production 2.1.0** is installed in Jira and Confluence on the newly created `acction-qa.atlassian.net`. Forge versions each environment independently. Staging exists but has not been deployed in this release.
+
+Live checks verified signal promotion, buyer profiles, shared workspace storage, real Confluence indexing, Rovo source-cited timelines, and external Codex MCP calls to ranked prospects and buyer timelines. Teamwork Graph returned real contributors to the demo site's CodeCrafters account document. The connected graph accepted an explicitly labeled, owner-only verification milestone, and the SDK read it back successfully. This verifies write/read connectivity; real prospect milestone publication has not been exercised with real customer evidence.
+
+Public sharing is enabled. The [judge installation page](https://i-mwangi.github.io/Acction/install.html), [privacy policy](https://i-mwangi.github.io/Acction/privacy.html), and [terms](https://i-mwangi.github.io/Acction/terms.html) are hosted on GitHub Pages. The public Forge installation flow succeeded for both products on the fresh QA site. Its workspace started empty; **Try a sample** loaded nine accounts across six verticals, survived reopening, and a second seed kept the count at nine. Marketplace review has not yet been submitted. Submitting/licensing this app can disable its share-install link.
 
 | Capability | Current behavior |
 | --- | --- |
@@ -70,12 +74,14 @@ npm run check:manifest
 npm run test:browser
 ```
 
-- `npm test` runs the engine and workflow suite through `tsx`; the latest completed run passed **32 tests**, including trusted identity handling for both UI resolvers and raw Rovo/MCP functions.
+- `npm test` runs the engine and workflow suite through `tsx`; the latest completed run passed **33 tests**, including trusted identity handling and owner-only graph verification markers.
 - `typecheck` checks TypeScript; `build` also produces the Custom UI resource in `dist/`.
 - `check:manifest` runs the Forge manifest schema validator. It does not replace authenticated `forge lint`, deployment, or installed-site checks.
 - Browser tests use installed Google Chrome and serve the production build on port **5178**. All **11 browser scenarios** pass, including the four-tab flows, signal promotion, merge review, CSV, sequence safeguards, deal attribution, Slack previews, and validation-error recovery inside dialogs. Screenshots and traces are written to ignored `test-results/`.
 
 The root TypeScript configuration permits backend emission for Forge's `ts-loader`. Type checks use `tsc --noEmit`; local tests and the CLI demo use `tsx` so their extensionless imports also work outside Forge.
+
+Recorded live evidence is in `artifacts/verification/`: raw external Codex MCP events, a readable transcript and capture, the graph write/read success log and capture, and clean-install snapshots. The MCP capture shows an extract of actual saved client output, not a simulated client UI. All returned prospects in that run are fictional sample data.
 
 ## Forge development setup
 

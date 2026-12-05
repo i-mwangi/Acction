@@ -1,0 +1,46 @@
+APP NAME
+Acction
+
+TAGLINE
+Turn operational evidence into explainable buying windows in Jira and Confluence.
+
+SUMMARY
+Rank prospects using dated operational signals, understand why an account is ready, and draft outreach grounded in exact source records.
+
+DESCRIPTION
+Acction combines Money Moving, Building, Equipment & Supply, Contracts, and Operations evidence. A single isolated clue remains on a Tier C watchlist. Corroborated records produce explainable scores, confidence levels, and contact windows.
+
+Use the Jira command center to inspect ranked accounts, contact details, windows and potential internal context holders. Review buyer evidence from a Jira issue panel. Index selected Confluence pages into explicit ICP rules and explore the independent seven-input team fit calculator.
+
+The Rovo Signal Analyst and four Forge MCP tools use the authenticated user's private workspace. Teamwork Graph reads related-document contributors and supports owner-restricted milestone publication through an admin-connected connector.
+
+The six-vertical sample pack labels all fictional accounts, contacts and sources. Outreach is draft-only. Slack support is a downloadable webhook preview. Email delivery, CRM synchronization and external contact enrichment are not connected.
+
+LINKS
+Documentation: https://github.com/i-mwangi/Acction
+Website: https://i-mwangi.github.io/Acction/
+Privacy: https://i-mwangi.github.io/Acction/privacy.html
+Terms: https://i-mwangi.github.io/Acction/terms.html
+Support/privacy contact: mwangihenry336@gmail.com
+Evaluation installation: https://i-mwangi.github.io/Acction/install.html
+
+REVIEWER TEST INSTRUCTIONS
+1. Install the production app on a Jira site; connect Confluence during installation.
+2. Open Buying windows from a Jira project, or Acction ICP Studio from Confluence apps.
+3. Confirm the new account workspace is empty. Click Try a sample.
+4. Verify nine fictional accounts across six verticals. Click Try a sample again; no duplicates should appear.
+5. Promote Gorvelby with Simulate Incoming Signal; inspect the evidence, score and contact window.
+6. Draft an email; inspect exact dates and source URLs. No message is sent.
+7. Inspect manual merge review and paused, draft-only sequence settings.
+8. Index readable Confluence pages using the documented explicit rules; use the team fit calculator without an email gate.
+9. For external MCP, an admin must enable the tools and a user must complete OAuth. For graph publishing, an admin must connect Acction Buying Windows. The explicit private verification marker tests write/read connectivity without publishing sample prospect evidence.
+
+VERIFICATION
+33 engine/workflow tests and 11 browser scenarios passed December 5, 2026.
+Development 2.4.0; production 2.1.0. Independent Forge environment version counters.
+External Codex MCP verified; graph contributors verified; private verification milestone accepted and read back.
+Public-link installation and clean-site repeat-safe seeding verified on acction-qa.atlassian.net.
+
+NOT YET COMPLETED
+Marketplace partner/listing onboarding, commercial pricing/licensing selection, required listing media, final declarations and review submission. No review ticket exists yet.
+The current multi-product compatibility model requires a paid Marketplace listing. Do not invent a price or silently change product compatibility. Confirm the commercial model before enabling licensing, which disables share-link distribution.

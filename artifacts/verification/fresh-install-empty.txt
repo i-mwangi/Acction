@@ -1,0 +1,102 @@
+- status
+- generic: Skip to
+- list:
+  - link "Global navigation":
+    - /url: "#_r2_"
+  - link "Sidebar":
+    - /url: "#side-navigation"
+  - link "Main content":
+    - /url: "#AkMainContent"
+- banner:
+  - dialog "Atlassian cookies and tracking notice , (opens new window)":
+    - generic: Atlassian uses cookies to improve your browsing experience, perform analytics and research, and conduct advertising. Accept all cookies to indicate that you agree to our use of cookies on your device.
+    - link "Atlassian cookies and tracking notice , (opens new window)":
+      - /url: https://www.atlassian.com/legal/cookies
+      - text: Atlassian cookies and tracking notice
+      - generic: ", (opens new window)"
+    - button "Preferences":
+      - generic: Preferences
+    - button "Only necessary":
+      - generic: Only necessary
+    - button "Accept all":
+      - generic: Accept all
+- banner:
+  - button "Expand sidebar":
+    - generic: Expand sidebar
+  - button "Switch sites or apps":
+    - generic: Switch sites or apps
+  - link "Confluence":
+    - /url: /wiki
+  - search:
+    - button "Search":
+      - generic: Search
+  - tabpanel
+  - button "Create":
+    - generic: Create
+  - navigation "Actions":
+    - button "Show more":
+      - generic: Show more
+- main:
+  - iframe [id="iFrameResizer0"]:
+    - banner:
+      - button "Acction Home":
+        - text: a
+        - generic: ↗
+      - navigation "Main navigation":
+        - button "Home":
+          - generic: Home
+        - button "Tasks / Sequences":
+          - generic: Tasks / Sequences
+        - button "Prospects":
+          - generic: Prospects
+        - button "Insights":
+          - generic: Insights
+      - button "▱ Try a sample"
+      - button "Connections and setup": "?"
+      - generic "Private workspace": A
+    - complementary:
+      - button "＋ New chat"
+      - button "⌕ Search"
+      - button "▤ Knowledge Base"
+    - main:
+      - paragraph: SELL WITH CONTEXT
+      - heading "Your playbook. Your fit." [level=1]:
+        - text: Your playbook.
+        - emphasis: Your fit.
+      - paragraph: Turn selected Confluence pages into explainable ICP rules.
+      - generic: Private to your account
+      - tablist "ICP Studio":
+        - tab "Playbook & ICP indexer" [selected]
+        - tab "7-input team fit calculator"
+      - tabpanel "Playbook & ICP indexer":
+        - paragraph: 01 / SELECT YOUR CONTEXT
+        - heading "Connect the pages that guide your team." [level=2]
+        - paragraph: Select ICP Definition, Sales Playbook, Product Overview and Competitive Landscape. Only pages you can read are available.
+        - button "Browse Confluence pages"
+        - text: Additional page IDs (comma separated)
+        - textbox "Additional page IDs (comma separated)":
+          - /placeholder: 101, 102, 103, 104
+        - button "Index selected pages" [disabled]
+        - button "Clear index" [disabled]
+        - generic "Supported page rules"
+        - paragraph: One rule per paragraph. Separate alternatives with semicolons. Unrecognized prose is not used as a scoring rule.
+        - generic: "Target industries: Manufacturing; Food Production Company sizes: 51-200; 201-1000 Target technologies: refrigeration; production lines Buyer roles: Chief Operating Officer; Plant Manager Pain keywords: unplanned downtime; line commissioning"
+        - paragraph: 02 / AUDIT THE INDEX
+        - heading "Trace every scoring input." [level=2]
+        - strong:
+          - text: "0"
+          - generic: pages
+        - strong:
+          - text: "0"
+          - generic: extracted rules
+        - strong:
+          - text: "0.0"
+          - generic: KB processed
+        - text: Synchronous batch limit · 1 MB
+        - meter
+        - paragraph: "Only rule values and source metadata are retained. Page bodies are discarded. Last indexed: Not yet indexed"
+        - paragraph: No industries rule found; that input contributes zero.
+        - paragraph: No sizes rule found; that input contributes zero.
+        - paragraph: No technologies rule found; that input contributes zero.
+        - paragraph: No roles rule found; that input contributes zero.
+        - paragraph: No pains rule found; that input contributes zero.

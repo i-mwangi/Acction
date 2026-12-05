@@ -1,0 +1,29 @@
+ACCTION — UNDER-FIVE-MINUTE DEMO RUNBOOK
+Target length: 4 minutes 40 seconds. Record only sample data.
+
+0:00–0:25 — Problem and promise
+“A loan is a clue, not a buying decision. Acction combines dated operational records into explainable buying windows inside Jira and Confluence.”
+Show Home and the four navigation tabs. Identify the Sample Data labels.
+
+0:25–1:15 — Ranked queue and live promotion
+Open Prospects on the fresh QA production installation. Show Gorvelby as Tier C / Low with one loan. Click Simulate Incoming Signal once. Show the new customs record, qualified tier, recalculated score and 60-day window. Explain that scores are computed from seven inputs and evidence remains inspectable.
+
+1:15–1:55 — Buyer evidence and draft
+Open a buyer's Signals tab. Show earliest-to-latest evidence and “Why it counts.” Open the email drawer. Point to dated source citations. Say explicitly: draft only; nothing is sent.
+
+1:55–2:30 — Confluence context
+Open ICP Studio. Show selected page metadata and extracted rules. Explain that unrecognized prose is ignored and page bodies are discarded after processing. Show the independent seven-input team fit calculator.
+
+2:30–3:15 — Rovo and external MCP
+Open the installed Signal Analyst. Ask for the buyer timeline. Show citations. Then show the actual saved external Codex MCP round-trip: get_ranked_prospects_development followed by inspect_buyer_timeline_development. Source events: artifacts/verification/mcp-roundtrip.jsonl. The readable HTML is an extract of actual output, not a client UI recreation.
+
+3:15–3:45 — Teamwork Graph
+On the development site's CodeCrafters demo buyer, show the contributor returned from the linked account document. Call this a potential context holder, not a verified buyer connection. Show the graph write/read success capture: one private, clearly labeled verification milestone. Do not claim real customer milestones were published.
+
+3:45–4:15 — Workflow safeguards and learning
+Show manual merge review, paused draft-only sequences, daily cap and stop-event settings. Show deal-outcome attribution. Explain that learning is applied explicitly and sample outcomes cannot overwrite real-account weights. Slack is a downloadable payload preview, not scheduled delivery.
+
+4:15–4:40 — Installation and close
+Show the public judge installation page and fresh QA site. State that Try a sample is repeat-safe and covers six verticals. Display current Marketplace status truthfully; do not label an unsubmitted app “in review.” Close on “real reasons, better timing.”
+
+Recording checks: hide OAuth URLs, tokens and unrelated tabs. Keep Sample Data visible. Verify current contact windows before recording because they use today's date. Upload the final video to YouTube only after it has been reviewed; no upload has been performed here.
