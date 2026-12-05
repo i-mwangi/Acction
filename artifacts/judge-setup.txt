@@ -1,0 +1,20 @@
+ACCTION JUDGE SETUP — December 5, 2026
+Distribution status: Marketplace review pending. Public Forge share-install is disabled for licensed or Marketplace-submitted apps. Do not use the historical share URL in verification/judge-install-url.txt.
+Marketplace listing (vendor-only until approval): https://marketplace.atlassian.com/apps/1825122131
+Review ticket / bonus field: https://ecosystem.atlassian.net/browse/ECOHELP-193731
+App ID: 3eccac57-7c11-476d-ad90-6f3b8bfa7cf5
+
+Once public installation is available:
+1. Sign in as Jira site administrator. Open the Marketplace listing, choose Try it free, select your site and review trial pricing and permissions. Connect Confluence on the same site. Trials may transition to paid subscriptions; use Atlassian billing controls to manage them.
+2. Open a Jira project/space and choose Buying windows, or Confluence > Apps > Acction ICP Studio. Use the same Atlassian account in both products; workspaces are private to each user.
+3. Verify the workspace loads with an active license/trial. Choose Try a sample; nine fictional accounts across six verticals appear with Sample Data labels. Repeat seeding to check no duplicates.
+4. In Prospects, inspect Gorvelby's single loan, Tier C/Low confidence. Simulate Incoming Signal once and inspect the customs evidence, recalculated tier and 60-day window. Inspect source-cited email drafts; nothing is sent.
+5. In Knowledge Base, select readable Confluence ICP/playbook pages and index. Follow README rule syntax; unrecognized prose is ignored. Use the separate seven-input fit calculator.
+6. For Rovo, enable Rovo on the site, open Signal Analyst from Home/buyer profile, and request the dated buyer timeline or an outreach draft.
+7. For external MCP, a site admin enables Acction tools in Administration > Connected apps. Connect an MCP client to https://mcp.atlassian.com/forge/3eccac57-7c11-476d-ad90-6f3b8bfa7cf5 and complete OAuth. Use the environment tool names exposed by discovery; query ranked prospects and a returned account timeline.
+8. For Teamwork Graph, an admin connects Acction Buying Windows. Link a readable account-related Confluence page and refresh warm paths. Contributors are potential context holders, not verified buyer relationships. Use the explicitly labeled private verification marker for write/read testing; sample prospect evidence is blocked from publication.
+9. In Insights, record a sample outcome and inspect category attribution. Apply learning explicitly; sample and real cohorts are separate. Sequences are draft-only controls; Slack is a payload preview.
+
+Current QA: installed version 3.1.0, major 3, connected to Jira and Confluence. The approved trial start reached Jira's direct-install page; no trial success or active license has yet been verified. Runtime license guard is functioning. The final end-to-end recording is not captured yet.
+
+Official Codegeist 2026 requirements retrieved via Devpost on December 5: under-five-minute public YouTube video; accessible installation plus configuration instructions; Marketplace bonus accepts a listing OR review ticket. The bonus selector currently reports multiple=false; do not assume all four can be selected in that field.

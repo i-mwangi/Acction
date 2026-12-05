@@ -1,5 +1,6 @@
 ACCTION — UNDER-FIVE-MINUTE DEMO RUNBOOK
 Target length: 4 minutes 40 seconds. Record only sample data.
+Recording gate (December 5): QA upgraded to production 3.1.0. Marketplace trial activation was requested, but runtime still rejects access without an active license. Do not record or claim a successful licensed demo until the runtime check passes.
 
 0:00–0:25 — Problem and promise
 “A loan is a clue, not a buying decision. Acction combines dated operational records into explainable buying windows inside Jira and Confluence.”
@@ -24,6 +25,6 @@ On the development site's CodeCrafters demo buyer, show the contributor returned
 Show manual merge review, paused draft-only sequences, daily cap and stop-event settings. Show deal-outcome attribution. Explain that learning is applied explicitly and sample outcomes cannot overwrite real-account weights. Slack is a downloadable payload preview, not scheduled delivery.
 
 4:15–4:40 — Installation and close
-Show the public judge installation page and fresh QA site. State that Try a sample is repeat-safe and covers six verticals. Display current Marketplace status truthfully; do not label an unsubmitted app “in review.” Close on “real reasons, better timing.”
+Show the judge setup instructions and fresh QA site. Forge share-install is unavailable for this licensed, Marketplace-submitted app; the Marketplace listing remains vendor-only until approval. State that Try a sample is repeat-safe and covers six verticals. Display current Marketplace status truthfully; do not label an unsubmitted app “in review.” Close on “real reasons, better timing.”
 
 Recording checks: hide OAuth URLs, tokens and unrelated tabs. Keep Sample Data visible. Verify current contact windows before recording because they use today's date. Upload the final video to YouTube only after it has been reviewed; no upload has been performed here.

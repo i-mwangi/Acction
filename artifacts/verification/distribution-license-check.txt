@@ -1,0 +1,20 @@
+ACCTION DISTRIBUTION AND LICENSE CHECK — December 5, 2026
+Sanitized verification summary; raw browser DOM and account metadata omitted.
+
+Developer Console displayed:
+- Installation-link editing is restricted for Marketplace-listed apps.
+- No link available; install from Marketplace and share the listing instead.
+- Listing status: Submitted.
+- Apps with licensing or submitted for listing cannot be shared via installation link.
+
+QA application:
+- Updated from earlier unlicensed 2.1.0 to the latest production version offered by Atlassian, 3.1.0 (major 3).
+- Connected to Jira and Confluence.
+- Runtime rejected workspace access with an active Marketplace license/trial required message.
+- User approved starting the displayed 30-day free trial, estimated USD 10/month afterward.
+- Start free trial redirected to Jira's app install page. No trial success or runtime active-license result was verified. The install control remained loading and a page section showed a display error.
+
+Marketplace review ticket: https://ecosystem.atlassian.net/browse/ECOHELP-193731
+Listing: https://marketplace.atlassian.com/apps/1825122131
+Listing is awaiting approval and is visible only to vendor contacts and Marketplace administrators.
+Final licensed end-to-end video not recorded; license gate remains unresolved.
