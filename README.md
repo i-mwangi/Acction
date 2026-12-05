@@ -8,7 +8,7 @@ Instead of treating a single clue as buying intent, the engine looks for recent 
 
 The application is registered in the **Acction** Atlassian Developer Space, with development, staging, and production environments. The registered app ID is in `manifest.yml`.
 
-The local workspace and deterministic workflows are implemented. **Acction 2.0.0 is deployed to the Forge development environment** and authenticated Forge lint passes. Site installation and live Rovo/MCP/Teamwork Graph checks are separate from deployment and must be completed before claiming the integrations are ready.
+The local workspace and deterministic workflows are implemented. **Acction 2.1.0 is deployed to Forge development and installed in both Jira and Confluence on a provisioned demo site.** Authenticated Forge lint passes. Browser smoke tests of the installed app, Rovo tool execution, external MCP enablement, and Teamwork Graph connector activation are still pending; installation alone does not verify those integrations.
 
 | Capability | Current behavior |
 | --- | --- |
@@ -73,7 +73,7 @@ npm run test:browser
 - `npm test` runs the engine and workflow suite through `tsx`; the latest completed run passed **29 tests**.
 - `typecheck` checks TypeScript; `build` also produces the Custom UI resource in `dist/`.
 - `check:manifest` runs the Forge manifest schema validator. It does not replace authenticated `forge lint`, deployment, or installed-site checks.
-- Browser tests use installed Google Chrome and serve the production build on port **5178**. All **10 browser scenarios** pass, including the four-tab flows, signal promotion, merge review, CSV, sequence safeguards, deal attribution, and Slack previews. Screenshots and traces are written to ignored `test-results/`.
+- Browser tests use installed Google Chrome and serve the production build on port **5178**. All **11 browser scenarios** pass, including the four-tab flows, signal promotion, merge review, CSV, sequence safeguards, deal attribution, Slack previews, and validation-error recovery inside dialogs. Screenshots and traces are written to ignored `test-results/`.
 
 The root TypeScript configuration permits backend emission for Forge's `ts-loader`. Type checks use `tsc --noEmit`; local tests and the CLI demo use `tsx` so their extensionless imports also work outside Forge.
 

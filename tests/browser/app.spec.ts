@@ -146,3 +146,19 @@ test('Slack preview is downloadable and does not send a webhook', async ({ page 
   await expect(page.getByRole('dialog').locator('pre')).toContainText('[Sample Data]');
   expect(externalPosts).toEqual([]);
 });
+
+test('lead validation errors stay visible inside the open dialog and can be corrected', async ({ page }) => {
+  await page.getByRole('button', { name: 'Add lead', exact: false }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('textbox', { name: 'Company', exact: true }).fill('Check Foods');
+  await dialog.getByRole('textbox', { name: 'Company domain', exact: true }).fill('not-a-domain');
+  await dialog.getByRole('textbox', { name: 'Person', exact: true }).fill('Pat Demo');
+  await dialog.getByRole('textbox', { name: 'Job title', exact: true }).fill('Plant Manager');
+  await dialog.getByRole('textbox', { name: 'Work email', exact: true }).fill('pat@check-foods.example');
+  await dialog.getByRole('button', { name: 'Add lead', exact: true }).click();
+  await expect(dialog.getByRole('alert')).toContainText('Enter a domain such as company.example');
+  await dialog.getByRole('textbox', { name: 'Company domain', exact: true }).fill('check-foods.example');
+  await dialog.getByRole('button', { name: 'Add lead', exact: true }).click();
+  await expect(dialog).not.toBeVisible();
+  await expect(page.getByRole('row').filter({ hasText: 'Check Foods' })).toBeVisible();
+});
