@@ -1,66 +1,131 @@
 # Acction
 
-Manufacturing-first revenue intelligence with Forge Custom UI for Jira and Confluence. The original specification is preserved unchanged in `what am suppoed to build .txt`.
+Evidence-backed revenue intelligence for Jira and Confluence. Acction turns dated operational records into ranked prospects, explainable buying windows, and source-cited outreach drafts.
 
-## Build order
+Instead of treating a single clue as buying intent, the engine looks for recent corroboration across operational categories: **Money Moving, Building, Equipment & Supply, Contracts, and Operations**.
 
-1. Data models, deterministic rules and clearly labeled Manufacturing fixtures (implemented).
-2. Company resolution, evidence sequencing, weighted scoring and prospect evaluation (implemented).
-3. Custom UI sample loader, ranked queue, evidence profile, simulated signal, review queue and sample badges (implemented; installed-site testing remains).
-4. Confluence read adapter, explicit-rule indexer, derived scores and independent seven-input calculator (implemented; live page access needs installation).
-5. Integrations: verify official Forge/Rovo, MCP and Teamwork Graph support/scopes before implementation; then add integrations incrementally.
+## Current status
 
-## Run
+The application is registered in the **Acction** Atlassian Developer Space, with development, staging, and production environments. The registered app ID is in `manifest.yml`.
 
-Requires Node 24 or later. Install with `npm ci`. No paid AI APIs are used.
+The local workspace and deterministic workflows are implemented. Forge agent/tool declarations and graph adapters are in the repository; **deployment, installation, and live integration checks are still pending**. Registration alone does not enable Rovo, MCP access, or Teamwork Graph on a site.
+
+| Capability | Current behavior |
+| --- | --- |
+| Home | Conversational command bar, ICP selector, context pills, quick prompts, and saved recents. Local commands use deterministic filters; the installed app opens the Rovo sidebar. |
+| Prospects | Ranked queue, contact columns, search and filters, bulk selection, lists, lead creation, CSV import/export, and live sample-signal simulation. |
+| Tasks / Sequences | Draft-first sequence configuration, daily caps, pause controls, stop-event handling, enrichment requests, and manual merge review. No email delivery provider is connected. |
+| Insights | Closed Won/Lost evidence snapshots, signal-category attribution, and explicitly applied ICP weight proposals. Sample and real learning are isolated. |
+| Buyer profiles | Overview, contact-window progress, signals, score breakdown, rule provenance, contacts, engagement, and a source-cited email drawer. |
+| Knowledge Base | Selected Confluence page indexer, explicit ICP rules, and the independent seven-input team fit calculator. |
+| Rovo / MCP | Agent, actions, and four MCP tools declared; handlers share the deterministic engine and authenticated user's workspace. Live use requires installation. |
+| Teamwork Graph | Related-page contributor lookup and buying-milestone publishing adapters. Live reads/writes require site access, scopes, and an admin-connected connector. |
+| Slack | Downloadable `#buying-signals` webhook payload preview. No scheduled Slack delivery or webhook sending is implemented. |
+
+## Local setup
+
+Use **Node.js 24.22.1 or a later supported 24.x release** to satisfy the bundled Forge CLI 16 requirements. The app runtime is Forge `nodejs24.x`.
 
 ```sh
+git clone https://github.com/i-mwangi/Acction.git
+cd Acction
+npm ci
 npm run dev
 ```
 
-Open the localhost URL printed by Vite and click **Load Sample Workspace**. This explicit preview stores fictional records in browser localStorage; a failed Forge connection never silently falls back to sample data.
+Open the localhost URL printed by Vite, then click **Try a sample**. The sample pack contains nine fictional accounts across Manufacturing, Fintech, Legal/Notary, Insurance, Healthcare, and Tech Infrastructure.
 
-1. Simulate an incoming customs arrival for Gorvelby. It moves out of Tier C, receives a 60-day window, and persists across reloads. Simulation is idempotent.
-2. Open a buyer profile for score bars, provenance, a dated timeline, verification labels and a source-cited email drawer. Drafting is blocked without a qualified open window. Nothing is sent.
-3. Approve or reject the pending Sorrelwick name match. Its held record enters the canonical timeline only on approval; the decision stays visible.
-4. In ICP Studio, clear/index sample rules and return to the queue to see recalculated context dimensions.
-5. Try the independent seven-input team fit calculator. No email, gate, network submission or stored answers.
-6. **Issue panel preview** demonstrates linking an account to the current sample issue.
+The standalone preview saves state in browser localStorage. It never silently substitutes sample data for a failed Forge connection. All seeded accounts, evidence, URLs, and contacts are labeled **Sample Data**; sample contact details remain unverified.
+
+### Demo walkthrough
+
+1. In **Home**, enter “Give me prospects based on my ICP,” choose an ICP, and submit. The preview returns only available, qualified accounts; it does not invent extra leads.
+2. Open **Prospects** and find Gorvelby Frozen Foods. Click **Simulate Incoming Signal** to add a customs arrival once, promote it from Tier C, and recalculate its 60-day contact window.
+3. Open a company. Inspect **Overview**, **Signals**, and **Engagement**, then create a source-cited email draft. Drafting requires corroboration and an open window; nothing is sent.
+4. Select prospects and use **Add to list**, **Enrich**, or **Add to sequence**. Enrichment requests wait for a provider; new sequences start paused in draft-only mode.
+5. In **Tasks / Sequences**, approve or reject the pending Sorrelwick identity match. Held evidence joins the canonical timeline only after approval. Preview the Slack digest from this view.
+6. Open **Knowledge Base** from Home. Index sample pages, inspect extracted rules, and try the seven-input calculator.
+7. Mark companies **Closed Won** or **Closed Lost** from their profiles. Inspect category attribution in **Insights**. A weight proposal needs at least six distinct outcomes, including two wins and two losses, before it can be applied.
+
+For the standalone Jira issue-panel preview, open `http://127.0.0.1:5173/?surface=profile` while Vite is running. An unbound issue shows an account picker.
+
+### CSV import
+
+Import accepts 1–200 leads, up to 500 KB, with these headers:
+
+```csv
+company,domain,vertical,person,title,email,phone
+Example Foods,foods.example,Manufacturing,Demo Buyer,Plant Manager,buyer@foods.example,+1-202-555-0100
+```
+
+`phone` is optional. Choose one of the six supported vertical names. Imported contacts are unverified, and new accounts without corroborated signals remain on the watchlist. Invalid imports do not partially save rows. Exports quote fields and protect spreadsheet-formula prefixes.
 
 ## Verification
 
 ```sh
 npm test
+npm run typecheck
 npm run build
 npm run check:manifest
 npm run test:browser
 ```
 
-Browser tests use installed Google Chrome (`channel: chrome` in `playwright.config.ts`). Screenshots and failure traces go under ignored `test-results/`. Manifest schema validation is not authenticated `forge lint` or installed-site validation.
+- `npm test` runs the engine and workflow suite; the latest completed run passed **28 tests**.
+- `typecheck` checks TypeScript; `build` also produces the Custom UI resource in `dist/`.
+- `check:manifest` runs the Forge manifest schema validator. It does not replace authenticated `forge lint`, deployment, or installed-site checks.
+- Browser tests use installed Google Chrome and start a local Vite server on port **5178**. The four-tab UI changes still need their final browser verification. Screenshots and traces are written to ignored `test-results/`.
 
-## Forge setup
+## Forge development setup
 
-The manifest declares `jira:projectPage`, `jira:issuePanel`, and `confluence:globalPage`, sharing one React resource and resolver. Jira is required and Confluence is optional, on the same site. The registered app ID must replace the all-zero placeholder. This implementation has not registered, deployed or installed an app.
-
-With the Forge CLI installed and authenticated to your developer account:
+For maintainers of the registered application:
 
 ```sh
-forge register
+npx forge login
 npm run build
-forge lint
-forge deploy
-forge install
+npx forge lint
+npx forge deploy --environment development
+npx forge install --environment development
 ```
 
-Install into Jira, then connect/install Confluence on the same development site using `forge install`. Open **Buying windows** in a Jira project, **Acction ICP Studio** from Confluence apps, or **Buyer evidence** in a Jira issue. Select an account once in the issue panel to retain its association.
+Install into Jira, then connect Confluence on the **same development site**. Jira is the required product; Confluence is optional. The app exposes:
 
-Workspaces and issue bindings are currently **private per user**, keyed by the server's authenticated account ID. This keeps extracted restricted-page rules from being exposed to other users. Bindings are app records, not Jira entity properties. Shared project access, automatic issue creation and contact verification are future work.
+- `jira:projectPage` — **Buying windows**
+- `jira:issuePanel` — **Buyer evidence**
+- `confluence:globalPage` — **Acction ICP Studio**
+- `rovo:agent` — **Acction Signal Analyst**, backed by Forge `action` modules
+- `rovo:mcp` — **Acction Buying Windows**
+- `graph:connector` — **Acction Buying Windows**
 
-The only scopes requested are `storage:app` and `read:page:confluence`. Current issue binding uses resolver context and needs no Jira API call. Page reads use `@forge/api`, `asUser()` and safe `route` templates. Connection/permission failures are visible and preserve the previous index.
+If you fork this repository, register **your own** Forge application before deploying. Do not deploy against another maintainer's app ID. Keep API tokens and credentials out of Git and chat.
 
-## Confluence context rules
+Workspaces and issue bindings are currently **private per user**, keyed from authenticated backend context. Issue links are app records, not Jira entity properties. Shared project administration and automatic Jira issue creation are not implemented.
 
-Select pages in the paginated picker or supply numeric IDs. Put explicit labels in ordinary Confluence paragraphs, with semicolon-separated alternatives:
+### Rovo and MCP
+
+Home and buyer profiles open the agent through the Forge bridge `rovo.open` API. Rovo must be enabled on the installed site.
+
+The MCP module exposes:
+
+| Tool | Behavior |
+| --- | --- |
+| `get_ranked_prospects` | Read ranked accounts in the authenticated user's workspace. |
+| `inspect_buyer_timeline` | Read dated evidence, confidence, scoring, and contact-window details. |
+| `ingest_operational_signal` | Validate a confirmed signal; hold ambiguous company matches for review. |
+| `draft_signal_outreach` | Produce a source-cited draft for a qualified, open window; never send it. |
+
+The agent also has sample-signal simulation and ICP-summary actions. External MCP access is disabled by default until an administrator enables the app's tools in Atlassian Administration. After installation, the documented endpoint is `https://mcp.atlassian.com/forge/<appId>`.
+
+### Teamwork Graph
+
+In a buyer profile's **Engagement** tab, provide an account-related Confluence page ARI and choose **Refresh real warm paths**. The adapter uses the curated `confluencePageContributors` query as the current user. Contributors are labeled as potential internal context holders; document collaboration does not prove a direct buyer relationship.
+
+An administrator must connect the graph connector before **Publish buying milestones** can write records. Published documents are restricted to the authenticated owner. Sample accounts are blocked from publishing. The current lookup reads at most 25 contributors and asks for a more specific document if that page has further results.
+
+The manifest requests `storage:app`, `read:page:confluence`, graph page/user read scopes, and connector object scopes. See `manifest.yml` for the exact list. No Slack, HubSpot, Granola, or email-delivery credentials are configured by this repository.
+
+## Confluence scoring rules
+
+Select pages using the paginated picker or enter numeric page IDs. Use ordinary Confluence paragraphs with explicit labels and semicolon-separated values:
 
 ```text
 Target industries: Manufacturing; Cold Storage & Warehousing; Food Production
@@ -70,44 +135,57 @@ Buyer roles: Chief Operating Officer; Plant Manager
 Pain keywords: unplanned downtime; line commissioning
 ```
 
-ICP Definition typically supplies industries, sizes and roles; Sales Playbook supplies pains; Product Overview supplies technologies. Competitive Landscape can supply any supported label. Unrecognized prose is ignored; this parser does not infer unstated rules from arbitrary prose.
+The parser ignores unrecognized prose. Text matches are case/punctuation-insensitive exact terms, without inferred synonyms. Missing rules or facts contribute zero, with warnings and provenance.
 
-Only extracted rules and page IDs/titles/versions are retained, not raw bodies. Re-index explicitly after page edits, or clear the index to remove all context rules. Batches are limited to 20 pages and 1 MB processed text; the demo workspace snapshot is capped at 200 KB. The original 1 GB aspiration is not an implemented quota or claimed Forge entitlement.
+Only extracted rules and page IDs/titles/versions are retained, not raw page bodies. Re-index after edits or clear the index to remove its rules. Each synchronous batch is limited to **20 pages / 1 MB processed text**, and each demo workspace snapshot to **200 KB**. The original specification's 1 GB target is not an implemented storage entitlement.
 
-| Dimension | Automatic input rule |
+| Dimension | Deterministic input |
 | --- | --- |
-| Firmographic | 50 points for any target industry match, 50 for an employee-count range match |
-| Technographic | Percentage of unique target technologies found in company facts |
-| Role | Percentage of unique target role titles present among company contacts |
-| Pain | Percentage of unique playbook pains present in company facts |
-| Timing | 30 per recent signal plus 40 if newest is ≤30 days old, 20 if ≤90 days old; cap 100 |
-| Proof | Mean authority: government/customs/loan 100, contract/RFP 90, trade press 75 |
-| Relationship | Direct warm path 100, shared-project path 60, otherwise 0 |
+| Firmographic | 50 points for a target-industry match, 50 for an employee-range match. |
+| Technographic | Percentage of target technologies present in company facts. |
+| Role | Percentage of target role titles present among contacts. Role presence does not verify a contact. |
+| Pain | Percentage of playbook pains present in company facts. |
+| Timing | 30 per recent signal, plus 40 if newest is ≤30 days old or 20 if ≤90 days old; capped at 100. |
+| Proof | Mean source authority: government/customs/loan 100, contract/RFP 90, trade press 75. |
+| Relationship | Direct path 100, shared-project path 60, otherwise 0. |
 
-Text matches are case/punctuation-insensitive exact terms, without unstated synonyms. Missing rules or facts contribute zero, with visible warnings and provenance. Sample role presence demonstrates the calculation without claiming verified contacts. Real fact enrichment and Teamwork Graph relationships remain future integrations. Sample-rule usage is labeled separately from sample accounts and evidence.
+The final ICP score is always the rounded weighted sum of the seven dimensions. Sample-rule use is labeled separately from sample evidence. The standalone Sorrelwick fixture computes 93 from its original supplied breakdown; the UI score can change as indexed context changes.
 
-The original standalone Sorrelwick fixture still computes 93 from its supplied seven values. The UI now derives those values from indexed rules and company facts, so its total can change. No final ICP score is stored or hardcoded.
+## Evidence and execution rules
 
-## Engine contracts
+- Recent evidence uses an explicit UTC evaluation date and an inclusive 180-day lookback. Future records do not count.
+- Qualification requires at least two recent records across two operational categories. Otherwise the account remains Tier C regardless of numerical fit.
+- High confidence requires at least three recent records across two categories, including a primary filing. Two or more otherwise receive Medium; zero or one receive Low.
+- Contact windows start at the latest observed signal and last 60 days if an equipment-arrival record exists, otherwise 90 days. Expired windows block outreach drafting.
+- Name similarity alone never auto-merges a company. Similarity ≥0.88 also needs a shared hard anchor; ambiguous matches enter Manual Merge Review.
+- Deal outcomes capture evidence categories, signal IDs, and dimension values at close. One current outcome per company prevents repeat clicks from inflating statistics. Attribution describes associations, not causation.
+- ICP weight proposals require explicit application. Sample outcomes only affect sample weights.
+- Sequence controls enforce a maximum 40/day cap and mandatory stop safeguards. A sending guard checks provider connection, mailbox counts, pause/stop state, and weekday business hours. **No delivery provider, mailbox scheduler, or outbound sender is implemented.**
+- Forge mutations use a short-lived per-user KVS lock and bounded snapshot storage. This is the demo repository, not a scalable ingestion store.
 
-- Seven dimension values are validated in [0,100], then weighted with fractional weights summing to one. No stored final score overrides calculation.
-- Evaluation requires an explicit UTC calendar date. Recent evidence is the inclusive 180-day period ending on that date; future records do not count. Duplicate signal IDs and mixed-company batches are rejected.
-- Two recent records across two categories qualify a progression. Single-category evidence stays Tier C regardless of numeric score. High confidence requires three recent records, two categories and a government, customs or loan filing; two or more records otherwise receive Medium. Zero or one recent record receives Low.
-- Contact windows start at the latest observed signal. Any observed explicit equipment arrival shortens the window to 60 days; otherwise it is 90 days. Expired windows block outreach eligibility. Eligibility is only an engine flag, never permission to send.
-- Exact domain or registry ID is preferred for identity matching. Otherwise similarity is the equal-weight mean of Jaro-Winkler and token Jaccard, with a minimum of .88 plus a shared hard anchor. Multiple candidates require manual review. Registry IDs and addresses should include jurisdiction/location; executive names must be full names. Production normalization and authoritative-source validation remain integration concerns.
-- All fixtures, source records and contacts are sample data, with visible badges in the queue, profile, timeline and contact cards. Sample emails and phones are unverified. Drafts include a fictional-data warning.
-- Reasons and annotations are factual templates over dated records. Email drafts cite the exact dated source records without inferred purchases or automated sending.
-- The seeded review is produced by the entity resolver. Approval is an explicit human override of a missing-anchor guard; rejection leaves held evidence unattached. A public ingestion endpoint is not implemented.
-- Forge mutations use a short-lived per-user KVS lock to reject overlapping writes, then atomically save a bounded snapshot. This is the demo repository, not the eventual per-entity ingestion store.
+## Project layout
 
-No live feed, contact verifier, Rovo agent, MCP endpoint or Teamwork Graph connector is included yet. Step 5 will verify current module/scopes, competition requirements and multi-app Marketplace restrictions before implementing integrations. No bonus eligibility or submission deadline is asserted by this code.
+```text
+src/engine/         Matching, scoring, sequencing, context rules, fit calculator
+src/app/            Workspace workflows, commands, CSV, learning, and guardrails
+src/data/           Labeled sample packs and workspace types
+src/ui/             React workspace, profiles, Knowledge Base, and styles
+src/backend/        Forge resolvers, authenticated storage, Rovo tools, graph adapter
+src/integrations/   Graph query and milestone payload helpers
+tests/              Engine/workflow tests and browser scenarios
+scripts/            Manifest validation and browser-test runner
+```
 
-Official references for Steps 3–4:
+The original [engineering specification](what%20am%20suppoed%20to%20build%20.txt) is retained unchanged as historical input; this README describes the current implementation.
 
-- [Jira project page](https://developer.atlassian.com/platform/forge/manifest-reference/modules/jira-project-page/)
-- [Jira issue panel](https://developer.atlassian.com/platform/forge/manifest-reference/modules/jira-issue-panel/)
-- [Confluence global page](https://developer.atlassian.com/platform/forge/manifest-reference/modules/confluence-global-page/)
-- [Confluence page REST API](https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-page/)
-- [Forge Confluence authentication](https://developer.atlassian.com/platform/forge/apis-reference/fetch-api-product.requestconfluence/)
-- [Multi-app compatibility](https://developer.atlassian.com/platform/forge/app-compatibility/)
-- [Forge KVS](https://developer.atlassian.com/platform/forge/storage-reference/kvs/)
+## References
+
+- [Forge app compatibility](https://developer.atlassian.com/platform/forge/app-compatibility/)
+- [Rovo agent](https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-agent/) and [actions](https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-action/)
+- [Forge Rovo bridge](https://developer.atlassian.com/platform/forge/apis-reference/ui-api-bridge/rovo/)
+- [Rovo MCP](https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-mcp/)
+- [Teamwork Graph curated queries](https://developer.atlassian.com/platform/teamwork-graph/curated-queries/) and [connector](https://developer.atlassian.com/platform/forge/manifest-reference/modules/teamwork-graph-connector/)
+- [Confluence page API](https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-page/)
+- [Codegeist official rules](https://codegeist2026.devpost.com/rules)
+
+Marketplace submission and hackathon entry are not complete. Bonus-track declarations must be backed by installed, working behavior and the required submission evidence.
