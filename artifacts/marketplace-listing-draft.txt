@@ -36,11 +36,17 @@ REVIEWER TEST INSTRUCTIONS
 9. For external MCP, an admin must enable the tools and a user must complete OAuth. For graph publishing, an admin must connect Acction Buying Windows. The explicit private verification marker tests write/read connectivity without publishing sample prospect evidence.
 
 VERIFICATION
-33 engine/workflow tests and 11 browser scenarios passed December 5, 2026.
-Development 2.4.0; production 2.1.0. Independent Forge environment version counters.
+36 engine/workflow tests and 11 browser scenarios passed December 5, 2026.
+Development 2.4.0; production 3.0.0 licensed deployment. Independent Forge environment version counters.
 External Codex MCP verified; graph contributors verified; private verification milestone accepted and read back.
-Public-link installation and clean-site repeat-safe seeding verified on acction-qa.atlassian.net.
+Earlier unlicensed 2.1.0 public-link installation and clean-site repeat-safe seeding verified on acction-qa.atlassian.net. Licensed 3.0.0 installation still needs an active license/trial check.
 
 NOT YET COMPLETED
-Marketplace partner/listing onboarding, commercial pricing/licensing selection, required listing media, final declarations and review submission. No review ticket exists yet.
-The current multi-product compatibility model requires a paid Marketplace listing. Do not invent a price or silently change product compatibility. Confirm the commercial model before enabling licensing, which disables share-link distribution.
+Marketplace publisher Acction Labs is public (vendor ID 352279255). Licensed production 3.0.0 deployed. Listing wizard contains app details, three product highlights, release notes, support and approved Bonterms EULA. Final Publisher Agreement confirmation is pending; pricing controls have not yet been reached. No review ticket exists yet.
+
+APPROVED COMMERCIAL MODEL (December 5, 2026)
+Paid via Atlassian. Proposed launch pricing approved: USD 1 per Jira user/month, USD 10/month for the 1–10 user tier; annual at 10 times monthly where tier controls permit. Pricing has not yet been entered or published.
+
+PUBLISHER
+Acction Labs: https://marketplace.atlassian.com/vendors/352279255/
+The standalone Acction vendor 582810048 is empty and was not deleted.

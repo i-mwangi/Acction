@@ -8,11 +8,11 @@ Instead of treating a single clue as buying intent, the engine looks for recent 
 
 The application is registered in the **Acction** Atlassian Developer Space, with development, staging, and production environments. The registered app ID is in `manifest.yml`.
 
-**Development 2.4.0** is installed on `one-atlas-mzby.atlassian.net`; **production 2.1.0** is installed in Jira and Confluence on the newly created `acction-qa.atlassian.net`. Forge versions each environment independently. Staging exists but has not been deployed in this release.
+**Development 2.4.0** is installed on `one-atlas-mzby.atlassian.net`; **production 3.0.0** is deployed with Marketplace licensing enabled. The fresh QA site `acction-qa.atlassian.net` was verified with the earlier unlicensed production 2.1.0 installation. Forge versions each environment independently. Staging exists but has not been deployed in this release.
 
 Live checks verified signal promotion, buyer profiles, shared workspace storage, real Confluence indexing, Rovo source-cited timelines, and external Codex MCP calls to ranked prospects and buyer timelines. Teamwork Graph returned real contributors to the demo site's CodeCrafters account document. The connected graph accepted an explicitly labeled, owner-only verification milestone, and the SDK read it back successfully. This verifies write/read connectivity; real prospect milestone publication has not been exercised with real customer evidence.
 
-Public sharing is enabled. The [judge installation page](https://i-mwangi.github.io/Acction/install.html), [privacy policy](https://i-mwangi.github.io/Acction/privacy.html), and [terms](https://i-mwangi.github.io/Acction/terms.html) are hosted on GitHub Pages. The public Forge installation flow succeeded for both products on the fresh QA site. Its workspace started empty; **Try a sample** loaded nine accounts across six verticals, survived reopening, and a second seed kept the count at nine. Marketplace review has not yet been submitted. Submitting/licensing this app can disable its share-install link.
+Paid licensing is enabled, which disables public share-install distribution. The [judge installation page](https://i-mwangi.github.io/Acction/install.html), [privacy policy](https://i-mwangi.github.io/Acction/privacy.html), and [terms](https://i-mwangi.github.io/Acction/terms.html) are hosted on GitHub Pages. The public Forge installation flow succeeded for both products on the fresh QA site. Its workspace started empty; **Try a sample** loaded nine accounts across six verticals, survived reopening, and a second seed kept the count at nine. That fresh-site check used unlicensed 2.1.0; licensed 3.0.0 requires an active Marketplace license or trial. Marketplace submission is awaiting its final Publisher Agreement confirmation.
 
 | Capability | Current behavior |
 | --- | --- |
@@ -74,7 +74,7 @@ npm run check:manifest
 npm run test:browser
 ```
 
-- `npm test` runs the engine and workflow suite through `tsx`; the latest completed run passed **33 tests**, including trusted identity handling and owner-only graph verification markers.
+- `npm test` runs the engine and workflow suite through `tsx`; the latest completed run passed **36 tests**, including trusted identity handling, owner-only graph verification markers, and production license enforcement.
 - `typecheck` checks TypeScript; `build` also produces the Custom UI resource in `dist/`.
 - `check:manifest` runs the Forge manifest schema validator. It does not replace authenticated `forge lint`, deployment, or installed-site checks.
 - Browser tests use installed Google Chrome and serve the production build on port **5178**. All **11 browser scenarios** pass, including the four-tab flows, signal promotion, merge review, CSV, sequence safeguards, deal attribution, Slack previews, and validation-error recovery inside dialogs. Screenshots and traces are written to ignored `test-results/`.

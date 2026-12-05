@@ -181,6 +181,8 @@ permissions:
     - delete:object:jira
 app:
   id: ari:cloud:ecosystem::app/3eccac57-7c11-476d-ad90-6f3b8bfa7cf5
+  licensing:
+    enabled: true
   runtime:
     name: nodejs24.x
     memoryMB: 256

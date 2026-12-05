@@ -3,8 +3,12 @@ import { emptyWorkspace } from '../data/workspace';
 import type { Workspace } from '../data/workspace';
 import { accountIdFromContext } from './identity';
 import type { UserContext } from './identity';
+import { requireAppLicense } from './licensing';
 export type { UserContext } from './identity';
-const key = (context: UserContext) => `workspace:v1:${accountIdFromContext(context)}`;
+const key = (context: UserContext) => {
+  requireAppLicense();
+  return `workspace:v1:${accountIdFromContext(context)}`;
+};
 export async function readWorkspace(context: UserContext): Promise<Workspace> { return await kvs.get<Workspace>(key(context)) ?? emptyWorkspace(); }
 export async function changeWorkspace(context: UserContext, change: (state: Workspace) => Workspace): Promise<Workspace> {
   const workspaceKey = key(context), lock = `${workspaceKey}:write-lock`, owner = crypto.randomUUID();
