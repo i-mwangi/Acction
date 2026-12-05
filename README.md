@@ -8,7 +8,7 @@ Instead of treating a single clue as buying intent, the engine looks for recent 
 
 The application is registered in the **Acction** Atlassian Developer Space, with development, staging, and production environments. The registered app ID is in `manifest.yml`.
 
-The local workspace and deterministic workflows are implemented. **Acction 2.2.0 is deployed to Forge development and installed in both Jira and Confluence on a provisioned demo site.** Authenticated Forge lint passes. Live checks verified sample seeding, signal promotion, buyer profiles, shared workspace storage, real Confluence page indexing, and Rovo timeline execution with dated source URLs. External MCP exposure remains disabled in site administration, and Teamwork Graph connector activation and live graph reads/writes remain unverified.
+The local workspace and deterministic workflows are implemented. **Acction 2.2.0 is deployed to Forge development and installed in both Jira and Confluence on a provisioned demo site.** Authenticated Forge lint passes. Live checks verified sample seeding, signal promotion, buyer profiles, shared workspace storage, real Confluence page indexing, and Rovo timeline execution with dated source URLs. External MCP exposure is enabled in the demo site's administration; an external MCP client invocation is not yet verified. Teamwork Graph connector activation and live graph reads/writes remain unverified.
 
 | Capability | Current behavior |
 | --- | --- |
