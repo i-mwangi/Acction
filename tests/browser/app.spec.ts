@@ -81,9 +81,12 @@ test('Home command uses selected ICP and retains a recent conversation after rel
   await page.getByRole('combobox', { name: 'Primary ICP', exact: true }).selectOption('Fintech');
   await page.getByRole('textbox', { name: 'Ask your signal analyst' }).fill('Find me 12 leads in my ICP');
   await page.getByRole('button', { name: 'Send command' }).click();
-  await expect(page.locator('.command-answer')).toContainText('1 evidence-qualified prospect available in Fintech');
-  await expect(page.locator('.command-answer')).toContainText('no additional accounts invented');
-  await expect(page.locator('.answer-accounts')).toContainText('Copperlane Payments');
+  await expect(page.getByRole('region', { name: 'Lead search results' })).toContainText('1 evidence-qualified prospect available in Fintech');
+  await expect(page.getByRole('region', { name: 'Lead search results' })).toContainText('no additional accounts invented');
+  await expect(page.getByRole('button', { name: 'Copperlane Payments', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Sorrelwick Cold Storage LLC', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Show all leads', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Sorrelwick Cold Storage LLC', exact: true })).toBeVisible();
   await page.screenshot({ path: 'test-results/home.png', fullPage: true });
   await page.reload();
   await expect(page.locator('.recent-list').getByRole('button', { name: 'Find me 12 leads in my ICP' })).toBeVisible();

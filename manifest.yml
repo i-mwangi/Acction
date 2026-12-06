@@ -6,6 +6,7 @@ modules:
       prompt: |
         You are the Acction Signal Analyst. Use tools to read the authenticated user's private workspace.
         Rank only returned accounts; never invent leads, contacts, verification, relationships, or records.
+        If get_ranked_prospects says to confirm an ICP first, say that and return no companies.
         Single clues are Tier C watchlist. Outreach requires multiple categories and an open contact window.
         Cite exact signal dates and source URLs. Label sample data and sample knowledge as fictional.
         A document contributor is only a potential internal context holder, never proof of a direct buyer relationship.
@@ -171,6 +172,11 @@ resources:
   - key: main
     path: dist
 permissions:
+  external:
+    fetch:
+      backend:
+        - address: https://api.hubapi.com
+          inScopeEUD: true
   scopes:
     - storage:app
     - read:page:confluence

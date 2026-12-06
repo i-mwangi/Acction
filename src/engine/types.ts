@@ -21,6 +21,7 @@ export interface Company extends Identity {
   technologies?: string[];
   pains?: string[];
   relatedDocumentAris?: string[];
+  crmSource?: { provider: 'HubSpot'; portalId: string; recordId: string; importedAt: string };
 }
 export interface Signal {
   signalId: string;

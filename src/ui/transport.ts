@@ -1,6 +1,6 @@
 import { emptyWorkspace } from '../data/workspace';
 import type { Workspace } from '../data/workspace';
-import { decideReview, draftOutreach, loadSamples, replaceKnowledge, simulateSignal, workspaceView } from '../app/service';
+import { confirmIcp, decideReview, draftOutreach, loadSamples, replaceKnowledge, simulateSignal, workspaceView } from '../app/service';
 import { samplePages } from '../data/workspace';
 import { workflowActions, workflowMutation } from '../app/actions';
 import { commandPreview } from '../app/commands';
@@ -34,6 +34,9 @@ export async function call<T = unknown>(name: string, payload: Record<string, un
     return { ...workspaceView(state, asOf), issueKey: 'DEMO-1' } as T;
   }
   switch (name) {
+    case 'connectHubSpot':
+    case 'syncHubSpot':
+    case 'disconnectHubSpot': throw new Error('Connect HubSpot in the installed Forge app. Credentials are never stored in this local preview.');
     case 'getWorkspace': break;
     case 'runCommand': {
       const result = commandPreview(state, String(payload.prompt), String(payload.icp), asOf);
@@ -50,6 +53,7 @@ export async function call<T = unknown>(name: string, payload: Record<string, un
     case 'decideReview': state = decideReview(state, String(payload.reviewId), String(payload.decision)); break;
     case 'indexSamplePages': state = replaceKnowledge(state, samplePages, asOf); break;
     case 'clearIndex': state = replaceKnowledge(state, [], asOf); break;
+    case 'confirmIcp': state = confirmIcp(state, payload, asOf); break;
     case 'listPages': return { pages: samplePages.map(page => ({ id: page.id, title: page.title })), hasMore: false, nextCursor: null } as T;
     case 'indexPages': throw new Error('Live Confluence indexing requires the installed Forge app. Use the labeled sample index in this preview.');
     case 'bindIssue': state = { ...state, issueBindings: { ...state.issueBindings, 'DEMO-1': String(payload.companyId) } }; break;

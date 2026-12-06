@@ -1,6 +1,6 @@
 import { evaluateProspect } from '../engine/prospect';
 import { dateValue } from '../engine/sequenceReasoner';
-import { deriveBreakdown, indexKnowledge } from '../engine/knowledge';
+import { confirmedIcpPage, deriveBreakdown, fieldsFromInput, indexKnowledge } from '../engine/knowledge';
 import type { KnowledgePage } from '../engine/knowledge';
 import { sampleWorkspace } from '../data/workspace';
 import type { Workspace } from '../data/workspace';
@@ -15,7 +15,7 @@ export function workspaceView(state: Workspace, asOf: string) {
   });
   const order = ['S', 'A', 'B', 'C'];
   accounts.sort((a, b) => order.indexOf(a.tier) - order.indexOf(b.tier) || b.icpScore - a.icpScore || a.name.localeCompare(b.name));
-  return { accounts, reviews: state.reviews, knowledge: state.knowledge, asOf, issueBindings: state.issueBindings, lists: state.lists ?? [], sequences: state.sequences ?? [], outcomes: state.outcomes ?? [], learnedWeights: state.learnedWeights, sampleLearnedWeights: state.sampleLearnedWeights, recents: state.recents ?? [], enrichmentRequests: state.enrichmentRequests ?? [] };
+  return { hubspot: state.hubspot, accounts, reviews: state.reviews, knowledge: state.knowledge, asOf, issueBindings: state.issueBindings, lists: state.lists ?? [], sequences: state.sequences ?? [], outcomes: state.outcomes ?? [], learnedWeights: state.learnedWeights, sampleLearnedWeights: state.sampleLearnedWeights, recents: state.recents ?? [], enrichmentRequests: state.enrichmentRequests ?? [] };
 }
 export type WorkspaceView = ReturnType<typeof workspaceView>;
 export type Prospect = WorkspaceView['accounts'][number];
@@ -45,6 +45,11 @@ export function draftOutreach(prospect: Prospect) {
 }
 export function replaceKnowledge(state: Workspace, pages: KnowledgePage[], asOf: string): Workspace {
   return { ...state, knowledge: indexKnowledge(pages, asOf) };
+}
+export function confirmIcp(state: Workspace, input: Record<string, unknown>, asOf: string): Workspace {
+  const knowledge = indexKnowledge([confirmedIcpPage(fieldsFromInput(input))], asOf);
+  if (!knowledge.rules.length) throw new Error('Add an industry, size, technology, role, or pain before confirming');
+  return { ...state, knowledge };
 }
 export function loadSamples(state: Workspace, asOf: string): Workspace {
   const sample = addVerticalSamples(sampleWorkspace(asOf), asOf);

@@ -4,7 +4,7 @@ import { emptyWorkspace, samplePages, sampleWorkspace } from '../src/data/worksp
 import { decideReview, draftOutreach, loadSamples, replaceKnowledge, simulateSignal, workspaceView } from '../src/app/service';
 import { calculateFit, fitOptions, prospectingPains } from '../src/engine/fitCalculator';
 import type { FitInput } from '../src/engine/fitCalculator';
-import { deriveBreakdown, indexKnowledge, storageToText } from '../src/engine/knowledge';
+import { deriveBreakdown, indexKnowledge, proposeFromCustomer, proposeIcp, storageToText } from '../src/engine/knowledge';
 const asOf = '2026-12-05';
 test('sample live loop promotes Gorvelby without duplicating a signal', () => {
   const state = sampleWorkspace(asOf);
@@ -44,6 +44,16 @@ test('context changes recalculate dimensions and preserve rule provenance', () =
   for (const key of ['firmographic', 'technographic', 'role', 'pain'] as const) assert.equal(prospect.scoreBreakdown[key], 0);
   assert.equal(changed.knowledge.pages[0].id, samplePages[0].id);
   assert.ok(!('text' in changed.knowledge.pages[0]));
+});
+test('plain-language notes propose the five ICP fields and ignore unrelated prose', () => {
+  const proposed = proposeIcp('We sell refrigeration software to food manufacturers with 50-1000 employees. The buyer is a plant manager. The pain is unplanned downtime.');
+  assert.deepEqual(proposed.technologies, ['refrigeration']);
+  assert.deepEqual(proposed.sizes, ['50-1000']);
+  assert.deepEqual(proposed.roles, ['Plant Manager']);
+  assert.deepEqual(proposed.pains, ['unplanned downtime']);
+  assert.ok(proposed.industries.includes('Manufacturing') && proposed.industries.includes('Food Production'));
+  assert.deepEqual(proposeIcp('Our team likes long relationships.'), { industries: [], sizes: [], technologies: [], roles: [], pains: [] });
+  assert.deepEqual(proposeFromCustomer({ vertical: 'Manufacturing', employeeCount: 80, industry: 'Food Production' }, ['Plant Manager']).sizes, ['51-200']);
 });
 test('indexer strips HTML and ignores unrecognized prose; rejects malformed rules and oversized batches', () => {
   const text = storageToText('<p>Target industries: Manufacturing; Food Production</p><p>Pain keywords: downtime &amp; delays</p>');

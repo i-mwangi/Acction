@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { emptyWorkspace } from '../src/data/workspace';
-import { loadSamples, workspaceView } from '../src/app/service';
-import { addLead, addToList, applyLearning, attribution, createSequence, ingestSignal, proposeWeights, recordOutcome, sendingGuard, slackDigest, stopSequenceOnEvent, updateSequence } from '../src/app/workflows';
+import { confirmIcp, loadSamples, workspaceView } from '../src/app/service';
+import { addEvidence, addLead, addToList, applyLearning, attribution, createSequence, ingestSignal, proposeWeights, recordOutcome, sendingGuard, slackDigest, stopSequenceOnEvent, updateSequence } from '../src/app/workflows';
 import { importCsv, exportCsv, parseCsv } from '../src/app/csv';
 import { commandPreview } from '../src/app/commands';
 import { collaborationPaths, milestoneDocuments, verificationMilestone } from '../src/integrations/graphSupport';
@@ -107,6 +107,20 @@ test('ingestion resolves identities safely, rejects invalid signals, and labels 
   assert.equal(ingestSignal(added, base).signals.length, added.signals.length);
   assert.throws(() => ingestSignal(state, { ...base, sourceUrl: 'javascript:alert(1)' }));
   assert.throws(() => ingestSignal(state, { ...base, companyId: 'other' }));
+});
+test('evidence promotes a watchlist account when a second category arrives', () => {
+  let state = addLead(emptyWorkspace(), { company: 'Real Foods', domain: 'real-foods.com', vertical: 'Manufacturing', person: 'Pat', title: 'Plant Manager', email: 'pat@real-foods.com' });
+  const companyId = state.companies[0].companyId;
+  state = addEvidence(state, { companyId, kind: 'permit', title: 'Plant expansion permit', date: '2026-11-01', sourceUrl: 'https://permits.test/1' }, asOf);
+  let view = workspaceView(state, asOf).accounts[0];
+  assert.equal(view.tier, 'C'); assert.equal(view.outreachEligible, false);
+  state = addEvidence(state, { companyId, kind: 'customs', title: 'Refrigeration line arrived', date: asOf, sourceUrl: 'https://customs.test/1' }, asOf);
+  state = confirmIcp(state, { industries: 'Manufacturing', roles: 'Plant Manager', sizes: '51-200' }, asOf);
+  view = workspaceView(state, asOf).accounts[0];
+  assert.equal(view.tier, 'B'); assert.equal(view.outreachEligible, true); assert.equal(view.windowOpen, true);
+  assert.equal(view.contactWindow?.start, asOf); assert.equal(view.contactWindow?.end, '2027-02-03');
+  assert.equal(view.timeline.at(-1)?.equipmentArrived, true);
+  assert.throws(() => addEvidence(state, { companyId, kind: 'loan', title: 'Future loan', date: '2026-12-06', sourceUrl: 'https://loans.test/1' }, asOf));
 });
 test('commands never invent requested leads and selected ICP filters actual accounts', () => {
   const result = commandPreview(seed(), 'find me 12 leads in my ICP', 'Fintech', asOf);

@@ -207,3 +207,14 @@ The original engineering specification is kept locally and excluded from Git; th
 - [Codegeist official rules](https://codegeist2026.devpost.com/rules)
 
 Marketplace review was submitted December 5, 2026; approval/publication and the hackathon entry are not complete. Bonus-track declarations must be backed by installed, working behavior and the required submission evidence.
+
+
+### HubSpot development connector
+
+The current working build includes a read-only HubSpot connector. Production has not been updated with this connector. Development testing requires upgrading the app installation for the new `https://api.hubapi.com` backend egress permission; external CRM access may change Runs on Atlassian eligibility.
+
+In the installed development app, open Connections, enter your HubSpot account ID, choose the import vertical, and enter a service key with Companies/Contacts read access. The backend validates access and stores the key using Forge `kvs.setSecret`, scoped to the current authenticated user and app installation. Keys are never returned in workspace responses, logged, or stored in the localhost preview. Disconnect deletes the saved credential and retains imported records.
+
+Sync reads at most 100 companies and 300 contacts in one bounded batch. Only returned CRM associations attach contacts to companies. It does not infer employees from email domains or claim a complete staff directory. Repeated syncs upsert stable HubSpot IDs; uncertain identities require merge review. Archived/deleted CRM records are not automatically removed in this version. Keys are scoped by the owner; the account ID is supplied by the owner and is not independently verified by the API.
+
+Lead-finding chat requests refresh a connected CRM, then open the Leads table with matching stored records. A failed refresh falls back to stored results with a visible notice. Imported records remain unverified watchlist records until corroborating operational evidence is attached. The demo workspace still has a 200 KB storage bound; larger catalog storage and resumable full-portal synchronization are future work. No CRM data is sent back to HubSpot, no outreach is sent, and external prospect discovery is not connected.

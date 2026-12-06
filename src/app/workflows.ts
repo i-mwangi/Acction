@@ -4,7 +4,7 @@ import { dimensions, verticals } from '../engine/types';
 import { defaultWeights } from '../engine/accountScorer';
 import { workspaceView } from './service';
 import { resolveEntity } from '../engine/resolveEntity';
-import { sequenceSignals } from '../engine/sequenceReasoner';
+import { dateValue, sequenceSignals } from '../engine/sequenceReasoner';
 
 const clean = (value: unknown, name: string, max = 200) => { if (typeof value !== 'string' || !value.trim() || value.length > max) throw new Error(`Invalid ${name}`); return value.trim(); };
 export function selectedCompanies(state: Workspace, ids: unknown): string[] {
@@ -95,6 +95,26 @@ export function addLead(state: Workspace, input: Record<string, unknown>): Works
   const newCompany: Company = { companyId, name, domain, vertical: input.vertical as Vertical, isSampleData };
   const contact: Contact = { contactId: crypto.randomUUID(), companyId, name: person, title, email, emailVerified: false, phone: typeof input.phone === 'string' ? input.phone.slice(0, 50) : undefined, isSampleData };
   return { ...state, companies: resolution.companyId ? state.companies : [...state.companies, newCompany], contacts: state.contacts.some(existing => existing.companyId === companyId && existing.email.toLowerCase() === email.toLowerCase()) ? state.contacts : [...state.contacts, contact] };
+}
+const evidenceTypes = {
+  loan: { category: 'money_moving', sourceType: 'loan_filing', equipmentArrived: false },
+  permit: { category: 'building', sourceType: 'government', equipmentArrived: false },
+  customs: { category: 'equipment_and_supply', sourceType: 'customs', equipmentArrived: true },
+  supplier: { category: 'contracts', sourceType: 'contract_award', equipmentArrived: false },
+} as const;
+export function addEvidence(state: Workspace, input: Record<string, unknown>, asOf: string): Workspace {
+  const kind = evidenceTypes[input.kind as keyof typeof evidenceTypes];
+  if (!kind) throw new Error('Choose a loan, permit, customs shipment, or supplier switch');
+  const companyId = clean(input.companyId, 'company');
+  const company = state.companies.find(item => item.companyId === companyId);
+  if (!company) throw new Error('Unknown company');
+  const date = clean(input.date, 'evidence date', 10);
+  if (dateValue(date) > dateValue(asOf)) throw new Error('Evidence date cannot be in the future');
+  const sourceUrl = clean(input.sourceUrl, 'source URL', 500);
+  if (!/^https:\/\//.test(sourceUrl)) throw new Error('Source URL must start with https://');
+  const host = new URL(sourceUrl).hostname;
+  const signal: Signal = { signalId: `evidence-${crypto.randomUUID()}`, companyId, date, title: clean(input.title, 'evidence title', 500), sourceUrl, isSampleData: company.isSampleData || host.endsWith('.example'), ...kind };
+  return ingestSignal(state, signal);
 }
 export function ingestSignal(state: Workspace, signal: Signal, identity?: { name: string; domain?: string }): Workspace {
   // Validate before deduplication so malformed replays cannot bypass validation.

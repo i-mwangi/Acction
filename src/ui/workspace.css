@@ -283,3 +283,11 @@ button:has(>.ui-icon),a:has(>.ui-icon){align-items:center;justify-content:center
 .landing-mode .command-submit{margin-left:auto;flex-shrink:0}
 .landing-mode .command-box{min-height:110px}
 @media(max-width:640px){.landing-mode .sidebar-bottom{display:block;padding:8px 5px;margin:0}.landing-mode .sidebar-bottom small{display:none}.landing-mode .context-pills{width:100%}.landing-mode .wordmark{font-size:30px}}
+
+.discovery-summary{display:flex;justify-content:space-between;align-items:center;gap:20px;border:1px solid #343d3d;background:#202727;border-radius:9px;padding:14px 16px;margin-bottom:16px}
+.discovery-summary strong{font-size:12px}.discovery-summary p{font-size:11px;color:#a4afaf;margin:6px 0 0;max-width:900px}.discovery-summary button{white-space:nowrap;font-size:11px}
+@media(max-width:640px){.discovery-summary{align-items:flex-start;flex-direction:column;gap:10px}}
+
+.connected-dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:#7eaf91}
+.hubspot-connection{padding-bottom:20px;border-bottom:1px solid #384242;margin-bottom:20px}.hubspot-connection input,.hubspot-connection select{width:100%;max-width:100%}.hubspot-connection .field{margin:14px 0}.hubspot-connection button{font-size:12px}
+.icp-teach{margin:28px 0}.icp-teach textarea,.icp-teach input,.icp-teach select{width:100%}.icp-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:14px 0}.evidence-form{margin:18px 0 22px}.evidence-form .field{margin:10px 0}

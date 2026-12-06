@@ -16,6 +16,7 @@ export interface Review {
   similarity: number; signals: Signal[]; status: 'pending' | 'approved' | 'rejected'; isSampleData: boolean;
 }
 export interface Workspace {
+  hubspot?: { connected: boolean; portalId: string; lastSync?: string; importedCompanies?: number; importedContacts?: number; hasMore?: boolean };
   companies: Company[]; signals: Signal[]; contacts: Contact[]; reviews: Review[];
   knowledge: ReturnType<typeof indexKnowledge>; issueBindings: Record<string, string>;
   lists?: { id: string; name: string; companyIds: string[] }[];

@@ -5,7 +5,85 @@ export interface KnowledgePage { id: string; title: string; text: string; versio
 export interface Rule { key: 'industries' | 'sizes' | 'technologies' | 'roles' | 'pains'; values: string[]; pageId: string; pageTitle: string; isSampleData: boolean }
 export interface KnowledgeIndex { pages: Omit<KnowledgePage, 'text'>[]; rules: Rule[]; bytes: number; indexedAt: string; warnings: string[] }
 const labels: Record<string, Rule['key']> = { 'target industries': 'industries', 'company sizes': 'sizes', 'target technologies': 'technologies', 'buyer roles': 'roles', 'pain keywords': 'pains' };
+const fieldKeys = ['industries', 'sizes', 'technologies', 'roles', 'pains'] as const;
+export type IcpKey = typeof fieldKeys[number];
+export interface IcpFields { industries: string[]; sizes: string[]; technologies: string[]; roles: string[]; pains: string[] }
 const norm = (value: string) => value.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const sizePattern = /^\d+\s*[-–]\s*\d+$|^\d+\+$/;
+const emptyFields = (): IcpFields => ({ industries: [], sizes: [], technologies: [], roles: [], pains: [] });
+function addUnique(list: string[], values: string[]) {
+  for (const value of values) {
+    const cleaned = value.replace(/\s+/g, ' ').trim();
+    if (!cleaned || cleaned.length > 80 || list.some(existing => norm(existing) === norm(cleaned))) continue;
+    list.push(cleaned);
+  }
+}
+function splitValues(raw: string) {
+  return raw.split(/;|(?:\s+and\s+)|,/).map(value => value.trim()).filter(value => value.length > 0 && value.length <= 80).slice(0, 12);
+}
+export function sizeBand(count: number) {
+  if (!Number.isInteger(count) || count < 1) throw new Error('Employee count must be a positive integer');
+  for (const [min, max] of [[1, 10], [11, 50], [51, 200], [201, 1000], [1001, 5000], [5001, 10000]] as const) if (count >= min && count <= max) return `${min}-${max}`;
+  return '10000+';
+}
+export function proposeIcp(text: string): IcpFields {
+  if (text.length > 20_000) throw new Error('Playbook notes must be 20,000 characters or fewer');
+  const fields = emptyFields(), prose: string[] = [];
+  for (const line of text.split(/\r?\n/)) {
+    const match = line.trim().match(/^(?:[-*]\s*)?([^:]+):\s*(.+)$/);
+    const key = match && labels[match[1].trim().toLowerCase()];
+    if (match && key) {
+      const values = splitValues(match[2]);
+      if (key === 'sizes' && values.some(value => !sizePattern.test(value.replace(/\s+/g, '')))) throw new Error('Company sizes must use ranges such as 11-50; 51-200; 1000+');
+      addUnique(fields[key], key === 'sizes' ? values.map(value => value.replace(/\s+/g, '')) : values);
+    } else if (line.trim()) prose.push(line.trim());
+  }
+  const body = prose.join('\n');
+  const sell = body.match(/\bsell(?:s|ing)?\s+(.+?)\s+to\s+([^.!\n]+)/i);
+  if (sell) {
+    const product = sell[1].replace(/\b(software|platform|product|solution)s?\b/ig, ' ').replace(/\s+/g, ' ').trim();
+    if (product) addUnique(fields.technologies, [product]);
+    addUnique(fields.industries, splitValues(sell[2].replace(/\s+with\s+.*/i, '')));
+  }
+  const employees = body.match(/(\d{1,6})\s*(?:-|–|to)\s*(\d{1,6})\s+employees\b/i);
+  if (employees) addUnique(fields.sizes, [`${employees[1]}-${employees[2]}`]);
+  const openEnded = body.match(/(\d{1,6})\s*\+\s+employees\b/i);
+  if (openEnded) addUnique(fields.sizes, [`${openEnded[1]}+`]);
+  const role = body.match(/\b(?:buyers?|roles?)\s+(?:is|are)\s+([^.!\n]+)/i);
+  if (role) addUnique(fields.roles, splitValues(role[1].replace(/^(?:a|an|the)\s+/i, '')).map(value => value.replace(/\p{L}+/gu, word => word[0].toUpperCase() + word.slice(1).toLowerCase())));
+  const pain = body.match(/\b(?:pains?|problems?)\s+(?:is|are)\s+([^.!\n]+)/i);
+  if (pain) addUnique(fields.pains, splitValues(pain[1]));
+  for (const vertical of ['Manufacturing', 'Fintech', 'Legal/Notary', 'Insurance', 'Healthcare', 'Tech Infrastructure']) if (body.toLowerCase().includes(vertical.toLowerCase())) addUnique(fields.industries, [vertical]);
+  if (/\bmanufactur/i.test(body)) addUnique(fields.industries, ['Manufacturing']);
+  if (/\bfood\b/i.test(body)) addUnique(fields.industries, ['Food Production']);
+  return fields;
+}
+export function proposeFromCustomer(company: { industry?: string; vertical: string; employeeCount?: number; technologies?: string[]; pains?: string[] }, titles: string[]): IcpFields {
+  const fields = emptyFields();
+  addUnique(fields.industries, [company.industry, company.vertical].filter((value): value is string => !!value));
+  if (company.employeeCount) addUnique(fields.sizes, [sizeBand(company.employeeCount)]);
+  addUnique(fields.technologies, company.technologies ?? []);
+  addUnique(fields.roles, titles);
+  addUnique(fields.pains, company.pains ?? []);
+  return fields;
+}
+export function confirmedIcpPage(fields: IcpFields): KnowledgePage {
+  const lines = ([['Target industries', fields.industries], ['Company sizes', fields.sizes], ['Target technologies', fields.technologies], ['Buyer roles', fields.roles], ['Pain keywords', fields.pains]] as [string, string[]][])
+    .filter(([, values]) => values.length > 0).map(([label, values]) => `${label}: ${values.join('; ')}`);
+  return { id: 'confirmed-icp', title: 'Confirmed ICP', version: 1, text: lines.join('\n'), isSampleData: false };
+}
+export function fieldsFromInput(input: Record<string, unknown>): IcpFields {
+  const fields = emptyFields();
+  for (const key of fieldKeys) {
+    const value = input[key];
+    if (value === undefined || value === '') continue;
+    if (typeof value !== 'string' || value.length > 500) throw new Error(`Invalid ${key}`);
+    const values = splitValues(value);
+    if (key === 'sizes' && values.some(item => !sizePattern.test(item.replace(/\s+/g, '')))) throw new Error('Company sizes must use ranges such as 11-50; 51-200; 1000+');
+    addUnique(fields[key], key === 'sizes' ? values.map(item => item.replace(/\s+/g, '')) : values);
+  }
+  return fields;
+}
 export function storageToText(html: string): string {
   return html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '').replace(/<\/(p|div|li|h[1-6]|tr)>|<br\s*\/?>/gi, '\n').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"');
 }
@@ -15,15 +93,8 @@ export function indexKnowledge(pages: KnowledgePage[], indexedAt: string): Knowl
   let bytes = 0;
   for (const page of pages) {
     bytes += new TextEncoder().encode(page.text).length;
-    for (const line of page.text.split(/\r?\n/)) {
-      const match = line.trim().match(/^(?:[-*]\s*)?([^:]+):\s*(.+)$/);
-      const key = match && labels[match[1].trim().toLowerCase()];
-      if (match && key) {
-        const values = match[2].split(';').map(value => value.trim()).filter(Boolean);
-        if (key === 'sizes' && values.some(value => !/^\d+\s*[-–]\s*\d+$|^\d+\+$/.test(value))) throw new Error('Company sizes must use ranges such as 11-50; 51-200; 1000+');
-        rules.push({ key, values, pageId: page.id, pageTitle: page.title, isSampleData: page.isSampleData });
-      }
-    }
+    const proposed = proposeIcp(page.text);
+    for (const key of fieldKeys) if (proposed[key].length) rules.push({ key, values: proposed[key], pageId: page.id, pageTitle: page.title, isSampleData: page.isSampleData });
   }
   // Store extracted rules, not page bodies. Keep the synchronous indexing batch comfortably below resolver limits.
   if (bytes > 1_000_000) throw new Error('Indexing batch exceeds 1 MB; choose smaller pages');

@@ -7,10 +7,18 @@ export function commandPreview(state: Workspace, prompt: string, icp: string, as
   const requested = Number(prompt.match(/\b(\d{1,3})\s+(?:leads|prospects|accounts)\b/i)?.[1] ?? 12);
   const detected = verticals.find(vertical => prompt.toLowerCase().includes(vertical.toLowerCase()));
   const vertical = detected ?? (icp === 'Primary ICP' ? null : icp);
-  const accounts = view.accounts.filter(account => (!vertical || account.vertical === vertical) && account.outreachEligible).slice(0, Math.min(100, requested));
+  const accounts = view.accounts.filter(account => (!vertical || account.vertical === vertical)).slice(0, Math.min(100, requested));
+  const intent = /set.?up|workspace|decide my icp/i.test(prompt) ? 'setup' : /summari[sz]e|understand my company/i.test(prompt) && !/find|leads|prospects/i.test(prompt) ? 'summary' : 'discover';
+  const qualified = accounts.filter(account => account.outreachEligible).length;
+  const icpConfirmed = view.knowledge.rules.length > 0;
   let answer: string;
-  if (/set.?up|workspace|decide my icp/i.test(prompt)) answer = 'Start in Knowledge Base: select your Confluence ICP Definition, Sales Playbook and Product Overview. Index explicit rules, review the derived fit scores, then inspect corroborated buying windows in Prospects. Connect Rovo after installing the Forge app.';
+  let companyIds = accounts.map(account => account.companyId);
+  if (intent === 'discover' && !icpConfirmed) {
+    answer = 'Confirm your ICP first. Describe what you sell and confirm the proposed industries, sizes, technologies, roles, and pains. No prospects are ranked until then.';
+    companyIds = [];
+  } else if (/set.?up|workspace|decide my icp/i.test(prompt)) answer = 'Describe what you sell in the notes box, or select Confluence pages and read them into the proposal. Confirm the five fields before ranking. Labeled page rules still score accounts after you index them.';
   else if (/summari[sz]e|understand my company/i.test(prompt) && !/find|leads|prospects/.test(prompt)) answer = view.knowledge.rules.length ? `Selected context: ${view.knowledge.pages.map(page => page.title).join(', ')}. ${view.knowledge.rules.map(rule => `${rule.key}: ${rule.values.join('; ')}`).join('. ')}.` : 'No ICP rules indexed yet. Open Knowledge Base to select Confluence pages or try the labeled sample workspace.';
   else answer = `${accounts.length} evidence-qualified prospect${accounts.length === 1 ? '' : 's'} available${vertical ? ` in ${vertical}` : ''}${requested > accounts.length ? ` (requested ${requested}; no additional accounts invented)` : ''}. Each has multiple recent operational categories and an open contact window. This local command preview uses deterministic filters; the installed app opens the Rovo Signal Analyst.`;
-  return { state: { ...state, recents: [{ prompt, answer, date: asOf }, ...(state.recents ?? [])].slice(0, 20) }, answer, companyIds: accounts.map(account => account.companyId) };
+  if (intent === 'discover' && icpConfirmed && qualified !== accounts.length) answer = `${accounts.length} stored prospects match${vertical ? ` in ${vertical}` : ''}; ${qualified} have corroborated buying evidence. Other records remain on the watchlist. Requested ${requested}; missing accounts and contact details were not invented.`;
+  return { intent, requested, state: { ...state, recents: [{ prompt, answer, date: asOf }, ...(state.recents ?? [])].slice(0, 20) }, answer, companyIds };
 }

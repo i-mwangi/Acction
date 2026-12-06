@@ -8,7 +8,9 @@ export async function summarizeIcp(_payload: unknown, context: UserContext) { re
 export async function getRankedProspects(payload: { limit?: number; vertical?: string }, context: UserContext) {
   const limit = payload.limit ?? 20;
   if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw new Error('Limit must be 1–100');
-  return workspaceView(await readWorkspace(context), today()).accounts.filter(account => !payload.vertical || account.vertical === payload.vertical).slice(0, limit);
+  const view = workspaceView(await readWorkspace(context), today());
+  if (!view.knowledge.rules.length) return { message: 'Confirm your ICP first', accounts: [] as typeof view.accounts };
+  return { message: 'Ranked from the confirmed ICP', accounts: view.accounts.filter(account => !payload.vertical || account.vertical === payload.vertical).slice(0, limit) };
 }
 export async function inspectBuyerTimeline(payload: { companyId: string }, context: UserContext) {
   const account = workspaceView(await readWorkspace(context), today()).accounts.find(account => account.companyId === payload.companyId);
