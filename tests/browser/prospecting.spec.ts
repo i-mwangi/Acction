@@ -8,6 +8,7 @@ test('notes become a confirmed ICP, then two records qualify the account', async
   await page.getByRole('button', { name: 'Send command' }).click();
   await expect(page.getByRole('region', { name: 'Lead search results' })).toContainText('Confirm your ICP first');
   await page.getByRole('button', { name: 'Home', exact: true }).click();
+  await page.getByRole('button', { name: /Knowledge Base/ }).click();
   await page.getByLabel('Playbook notes').fill('We sell refrigeration software to food manufacturers with 50-1000 employees. The buyer is a plant manager. The pain is unplanned downtime.');
   await page.getByRole('button', { name: 'Propose ICP' }).click();
   await expect(page.getByLabel('Target industries')).toHaveValue(/Manufacturing/);
