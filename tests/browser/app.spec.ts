@@ -3,7 +3,7 @@ test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-05T09:00:00Z'));
   await page.goto('/');
   await page.getByRole('button', { name: /Try a sample/ }).click();
-  await page.getByRole('button', { name: 'Prospects', exact: true }).click();
+  await page.getByRole('button', { name: /^(Leads|Prospects)$/ }).click();
   await expect(page.getByRole('button', { name: 'Gorvelby Frozen Foods LLC' })).toBeVisible();
 });
 test('live signal promotes account, persists reload, and opens an evidence-cited draft', async ({ page }) => {
@@ -18,7 +18,7 @@ test('live signal promotes account, persists reload, and opens an evidence-cited
   await expect(row.getByText('Watchlist', { exact: true })).toHaveCount(0);
   await expect(row.getByText('Feb 3, 2027', { exact: false })).toBeVisible();
   await page.reload();
-  await page.getByRole('button', { name: 'Prospects', exact: true }).click();
+  await page.getByRole('button', { name: /^(Leads|Prospects)$/ }).click();
   await expect(page.getByRole('button', { name: 'Simulate Incoming Signal' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Gorvelby Frozen Foods LLC' }).click();
   await page.getByRole('tab', { name: 'Signals', exact: true }).click();
@@ -33,10 +33,10 @@ test('live signal promotes account, persists reload, and opens an evidence-cited
   expect(errors).toEqual([]);
 });
 test('approve merge attaches held evidence; issue panel links correct company', async ({ page }) => {
-  await page.getByRole('button', { name: /Tasks \/ Sequences/ }).click();
+  await page.getByRole('button', { name: /^(Tasks|Sequences)( \d+)?$/ }).click();
   await page.getByRole('button', { name: 'Approve merge' }).click();
   await expect(page.getByText('approved', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Prospects', exact: true }).click();
+  await page.getByRole('button', { name: /^(Leads|Prospects)$/ }).click();
   await page.getByRole('button', { name: 'Sorrelwick Cold Storage LLC' }).click();
   await page.getByRole('tab', { name: 'Signals', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Additional facility commissioning milestone', exact: true })).toBeVisible();
@@ -45,10 +45,10 @@ test('approve merge attaches held evidence; issue panel links correct company', 
   await expect(page.getByRole('heading', { name: 'Farrowdene Foods Inc', exact: true })).toBeVisible();
 });
 test('reject merge leaves held record unattached', async ({ page }) => {
-  await page.getByRole('button', { name: /Tasks \/ Sequences/ }).click();
+  await page.getByRole('button', { name: /^(Tasks|Sequences)( \d+)?$/ }).click();
   await page.getByRole('button', { name: 'Reject merge' }).click();
   await expect(page.getByText('rejected', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Prospects', exact: true }).click();
+  await page.getByRole('button', { name: /^(Leads|Prospects)$/ }).click();
   await page.getByRole('button', { name: 'Sorrelwick Cold Storage LLC' }).click();
   await expect(page.getByRole('heading', { name: 'Additional facility commissioning milestone', exact: true })).toHaveCount(0);
 });
@@ -71,7 +71,7 @@ test('index changes recalculate context dimensions; calculator is interactive an
 });
 test('small viewport keeps the page usable with a horizontally scrollable queue', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(page.getByRole('heading', { name: /Prospects 9 prospects/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Leads 9 prospects/ })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.screenshot({ path: 'test-results/mobile-command-center.png', fullPage: true });
 });
@@ -101,7 +101,7 @@ test('bulk selection creates a list and a draft sequence with enforced safeguard
   await page.getByRole('button', { name: 'Add to sequence', exact: true }).click();
   await page.getByRole('textbox', { name: 'Sequence name', exact: true }).fill('Commissioning outreach');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
-  await page.getByRole('button', { name: /Tasks \/ Sequences/ }).click();
+  await page.getByRole('button', { name: /^(Tasks|Sequences)( \d+)?$/ }).click();
   await expect(page.getByRole('heading', { name: 'Commissioning outreach' })).toBeVisible();
   await expect(page.getByRole('combobox', { name: 'Automation for Commissioning outreach' })).toHaveValue('draft');
   await expect(page.getByRole('checkbox', { name: 'Enable sequence' })).not.toBeChecked();
@@ -140,7 +140,7 @@ test('deal outcomes feed sample attribution and remain separate from real outcom
 test('Slack preview is downloadable and does not send a webhook', async ({ page }) => {
   const externalPosts: string[] = [];
   page.on('request', request => { if (request.method() === 'POST' && !request.url().startsWith('http://127.0.0.1')) externalPosts.push(request.url()); });
-  await page.getByRole('button', { name: /Tasks \/ Sequences/ }).click();
+  await page.getByRole('button', { name: /^(Tasks|Sequences)( \d+)?$/ }).click();
   await page.getByRole('button', { name: 'Preview Slack digest' }).click();
   await expect(page.getByRole('dialog')).toContainText('No webhook has been called');
   await expect(page.getByRole('dialog').locator('pre')).toContainText('[Sample Data]');
