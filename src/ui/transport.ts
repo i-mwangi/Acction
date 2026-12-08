@@ -6,6 +6,9 @@ import { workflowActions, workflowMutation } from '../app/actions';
 import { commandPreview } from '../app/commands';
 import { slackDigest } from '../app/workflows';
 import { attribution, proposeWeights } from '../app/workflows';
+import { awardKeyword, importContractAwards } from '../app/publicAwards';
+import { searchContractAwards } from '../integrations/usaspending';
+import { verticals } from '../engine/types';
 
 // A top-level localhost page is an explicit standalone preview; hosted Forge never falls back to local data.
 export const isPreview = ['localhost', '127.0.0.1'].includes(location.hostname) && window.self === window.top;
@@ -54,6 +57,15 @@ export async function call<T = unknown>(name: string, payload: Record<string, un
     case 'indexSamplePages': state = replaceKnowledge(state, samplePages, asOf); break;
     case 'clearIndex': state = replaceKnowledge(state, [], asOf); break;
     case 'confirmIcp': state = confirmIcp(state, payload, asOf); break;
+    case 'findContractAwards': {
+      const vertical = String(payload.vertical);
+      if (!(verticals as readonly string[]).includes(vertical)) throw new Error('Choose a supported vertical');
+      const awards = await searchContractAwards(awardKeyword(state), asOf, globalThis.fetch.bind(globalThis), '/usaspending');
+      const imported = importContractAwards(state, awards, vertical, asOf);
+      state = imported.state;
+      localStorage.setItem(localKey, JSON.stringify(state));
+      return { imported: imported.imported, workspace: { ...workspaceView(state, asOf), issueKey: 'DEMO-1' } } as T;
+    }
     case 'listPages': return { pages: samplePages.map(page => ({ id: page.id, title: page.title })), hasMore: false, nextCursor: null } as T;
     case 'indexPages': throw new Error('Live Confluence indexing requires the installed Forge app. Use the labeled sample index in this preview.');
     case 'bindIssue': state = { ...state, issueBindings: { ...state.issueBindings, 'DEMO-1': String(payload.companyId) } }; break;

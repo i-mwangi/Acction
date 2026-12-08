@@ -177,6 +177,8 @@ permissions:
       backend:
         - address: https://api.hubapi.com
           inScopeEUD: true
+        - address: https://api.usaspending.gov
+          inScopeEUD: false
   scopes:
     - storage:app
     - read:page:confluence

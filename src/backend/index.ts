@@ -12,6 +12,9 @@ import { commandPreview } from '../app/commands';
 import { refreshWarmPaths, publishMilestones, verifyGraphConnection } from './graph';
 import { requireAppLicense } from './licensing';
 import { connectHubSpot, syncHubSpot, disconnectHubSpot, syncHubSpotIfConnected } from './hubspot';
+import { awardKeyword, importContractAwards } from '../app/publicAwards';
+import { searchContractAwards } from '../integrations/usaspending';
+import { verticals } from '../engine/types';
 
 const resolver = new Resolver();
 type Request = { payload: Record<string, unknown>; context: { accountId?: string; moduleKey?: string; extension?: { issue?: { key?: string } } } };
@@ -70,6 +73,15 @@ resolver.define('indexPages', async (request: Request) => {
 });
 resolver.define('clearIndex', async (request: Request) => mutate(request, state => replaceKnowledge(state, [], today())));
 resolver.define('confirmIcp', async (request: Request) => mutate(request, state => confirmIcp(state, request.payload, today())));
+resolver.define('findContractAwards', async (request: Request) => {
+  const vertical = request.payload.vertical;
+  if (typeof vertical !== 'string' || !(verticals as readonly string[]).includes(vertical)) throw new Error('Choose a supported vertical');
+  const asOf = today();
+  const current = await read(request);
+  const awards = await searchContractAwards(awardKeyword(current), asOf, (url, init) => api.fetch(url, { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: typeof init.body === 'string' ? init.body : '' }), 'https://api.usaspending.gov');
+  const imported = importContractAwards(current, awards, vertical, asOf);
+  return { imported: imported.imported, workspace: response(request, await changeWorkspace(request.context, () => imported.state)) };
+});
 resolver.define('readPages', async (request: Request) => {
   const ids = request.payload.pageIds;
   if (!Array.isArray(ids) || ids.length < 1 || ids.length > 20 || ids.some(id => typeof id !== 'string' || !/^\d+$/.test(id)) || new Set(ids).size !== ids.length) throw new Error('Select 1–20 unique numeric page IDs');
