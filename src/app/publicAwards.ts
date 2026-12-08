@@ -50,8 +50,8 @@ export function spendingVertical(industry: string): Vertical {
   return 'Manufacturing';
 }
 
-export function importSpending(state: Workspace, records: SpendingRecord[], asOf: string): { state: Workspace; imported: number } {
-  const vertical = spendingVertical(spendingKeyword(state));
+export function importSpending(state: Workspace, records: SpendingRecord[], asOf: string, vertical: Vertical = spendingVertical(spendingKeyword(state))): { state: Workspace; imported: number } {
+  const industry = vertical;
   const today = dateValue(asOf);
   let next = state;
   let imported = 0;
@@ -65,7 +65,7 @@ export function importSpending(state: Workspace, records: SpendingRecord[], asOf
     const registryId = `spending-recipient:${recipient}`;
     let company = next.companies.find(item => item.registryIds?.some(id => id === registryId || id === `usaspending-recipient:${recipient}`) || normalizeName(item.name) === recipient);
     if (!company) {
-      company = { companyId: `comp_${crypto.randomUUID()}`, name: record.recipientName, vertical, industry: spendingKeyword(state), isSampleData: false, registryIds: [registryId] };
+      company = { companyId: `comp_${crypto.randomUUID()}`, name: record.recipientName, vertical, industry, isSampleData: false, registryIds: [registryId] };
       next = { ...next, companies: [...next.companies, company] };
     } else if (!company.registryIds?.includes(registryId)) {
       const registryIds = [...(company.registryIds ?? []), registryId];
@@ -81,9 +81,17 @@ export function importSpending(state: Workspace, records: SpendingRecord[], asOf
 
 const recordHosts = new Set(['www.usaspending.gov', 'data.ct.gov', 'abc.austintexas.gov']);
 
-export function importDatedRecords(state: Workspace, records: { recordId: string; companyName: string; date: string; title: string; sourceUrl: string; category: Category; sourceType: Source; registryPrefix: string; signalPrefix: string }[], asOf: string) {
-  const vertical = spendingVertical(spendingKeyword(state));
-  const industry = spendingKeyword(state);
+export const verticalQueries: { vertical: Vertical; keyword: string }[] = [
+  { vertical: 'Manufacturing', keyword: 'Manufacturing' },
+  { vertical: 'Fintech', keyword: 'payment' },
+  { vertical: 'Legal/Notary', keyword: 'Legal' },
+  { vertical: 'Insurance', keyword: 'Insurance' },
+  { vertical: 'Healthcare', keyword: 'health' },
+  { vertical: 'Tech Infrastructure', keyword: 'infrastructure' },
+];
+
+export function importDatedRecords(state: Workspace, records: { recordId: string; companyName: string; date: string; title: string; sourceUrl: string; category: Category; sourceType: Source; registryPrefix: string; signalPrefix: string }[], asOf: string, vertical: Vertical = spendingVertical(spendingKeyword(state))) {
+  const industry = vertical;
   const today = dateValue(asOf);
   let next = state;
   let imported = 0;

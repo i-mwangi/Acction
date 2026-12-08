@@ -7,15 +7,16 @@ import type { Workspace } from '../data/workspace';
 import { addVerticalSamples } from '../data/verticals';
 
 export function workspaceView(state: Workspace, asOf: string) {
-  const accounts = state.companies.map(company => {
+  const live = state.companies.some(company => !company.isSampleData);
+  const companies = (live ? state.companies.filter(company => !company.isSampleData) : state.companies).map(company => {
     const contacts = state.contacts.filter(contact => contact.companyId === company.companyId);
     const signals = state.signals.filter(signal => signal.companyId === company.companyId);
     const derived = deriveBreakdown(company, contacts, signals, state.knowledge, asOf);
     return { ...evaluateProspect(company, signals, derived.breakdown, asOf, company.isSampleData ? state.sampleLearnedWeights : state.learnedWeights), asOf, contacts, provenance: derived.provenance, usesSampleKnowledge: derived.usesSampleKnowledge };
   });
   const order = ['S', 'A', 'B', 'C'];
-  accounts.sort((a, b) => order.indexOf(a.tier) - order.indexOf(b.tier) || b.icpScore - a.icpScore || a.name.localeCompare(b.name));
-  return { hubspot: state.hubspot, accounts, reviews: state.reviews, knowledge: state.knowledge, asOf, spendingCheckedOn: state.spendingCheckedOn, recordsCheckedOn: state.recordsCheckedOn, issueBindings: state.issueBindings, lists: state.lists ?? [], sequences: state.sequences ?? [], outcomes: state.outcomes ?? [], learnedWeights: state.learnedWeights, sampleLearnedWeights: state.sampleLearnedWeights, recents: state.recents ?? [], enrichmentRequests: state.enrichmentRequests ?? [] };
+  companies.sort((a, b) => order.indexOf(a.tier) - order.indexOf(b.tier) || b.icpScore - a.icpScore || a.name.localeCompare(b.name));
+  return { hubspot: state.hubspot, accounts: companies, reviews: live ? state.reviews.filter(review => !review.isSampleData) : state.reviews, knowledge: state.knowledge, asOf, spendingCheckedOn: state.spendingCheckedOn, recordsCheckedOn: state.recordsCheckedOn, verticalsCheckedOn: state.verticalsCheckedOn, issueBindings: state.issueBindings, lists: state.lists ?? [], sequences: state.sequences ?? [], outcomes: state.outcomes ?? [], learnedWeights: state.learnedWeights, sampleLearnedWeights: state.sampleLearnedWeights, recents: state.recents ?? [], enrichmentRequests: state.enrichmentRequests ?? [] };
 }
 export type WorkspaceView = ReturnType<typeof workspaceView>;
 export type Prospect = WorkspaceView['accounts'][number];

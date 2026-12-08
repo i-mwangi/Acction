@@ -100,3 +100,11 @@ test('sample loading is explicit, preserves a real index, and does not overwrite
   assert.equal(loadSamples(loaded, asOf).companies.length, loaded.companies.length);
   assert.ok(workspaceView(loaded, asOf).accounts.every(account => account.isSampleData));
 });
+test('real public records hide the fictional sample companies', () => {
+  const loaded = loadSamples(emptyWorkspace(), asOf);
+  const real = { ...loaded, companies: [...loaded.companies, { companyId: 'comp_real', name: 'RAP CONTRACTING INC', vertical: 'Manufacturing' as const, isSampleData: false }] };
+  const accounts = workspaceView(real, asOf).accounts;
+  assert.equal(accounts.length, 1);
+  assert.equal(accounts[0].name, 'RAP CONTRACTING INC');
+  assert.equal(accounts[0].isSampleData, false);
+});

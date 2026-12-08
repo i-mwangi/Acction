@@ -6,10 +6,8 @@ import { workflowActions, workflowMutation } from '../app/actions';
 import { commandPreview } from '../app/commands';
 import { slackDigest } from '../app/workflows';
 import { attribution, proposeWeights } from '../app/workflows';
-import { applySpending, collapseSpendingDuplicates, importDatedRecords, recordKeywords, spendingKeyword } from '../app/publicAwards';
-import { searchSpending } from '../integrations/spending';
-import { searchLoanFilings } from '../integrations/loans';
-import { searchPermits } from '../integrations/permits';
+import { collapseSpendingDuplicates } from '../app/publicAwards';
+import { importAllVerticals } from '../app/verticalRecords';
 
 // A top-level localhost page is an explicit standalone preview; hosted Forge never falls back to local data.
 export const isPreview = ['localhost', '127.0.0.1'].includes(location.hostname) && window.self === window.top;
@@ -61,20 +59,8 @@ export async function call<T = unknown>(name: string, payload: Record<string, un
     case 'clearIndex': state = replaceKnowledge(state, [], asOf); break;
     case 'confirmIcp': state = confirmIcp(state, payload, asOf); break;
     case 'watchSpending': {
-      if (state.recordsCheckedOn === asOf && state.spendingCheckedOn === asOf) return { workspace: { ...workspaceView(state, asOf), issueKey: 'DEMO-1' } } as T;
-      const keywords = recordKeywords(state);
-      const awards = await searchSpending(keywords[0] ?? spendingKeyword(state), asOf, globalThis.fetch.bind(globalThis), '/spending');
-      const extra = keywords.slice(1);
-      const more = extra.length ? (await Promise.all(extra.map(keyword => searchSpending(keyword, asOf, globalThis.fetch.bind(globalThis), '/spending')))).flat() : [];
-      const seen = new Set<string>();
-      const records = [...awards, ...more].filter(record => seen.has(record.awardId) ? false : (seen.add(record.awardId), true)).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8);
-      state = { ...applySpending(state, records, asOf).state };
-      localStorage.setItem(localKey, JSON.stringify(state));
-      const loans = await searchLoanFilings(keywords, asOf, globalThis.fetch.bind(globalThis), '/loans');
-      state = importDatedRecords(state, loans.map(loan => ({ recordId: loan.filingId, companyName: loan.debtorName, date: loan.date, title: loan.title, sourceUrl: loan.sourceUrl, category: 'money_moving', sourceType: 'loan_filing', registryPrefix: 'loan-debtor', signalPrefix: 'loan' })), asOf).state;
-      localStorage.setItem(localKey, JSON.stringify(state));
-      const permits = await searchPermits(keywords, asOf, globalThis.fetch.bind(globalThis), '/permits');
-      state = { ...importDatedRecords(state, permits.map(permit => ({ recordId: permit.permitId, companyName: permit.companyName, date: permit.date, title: permit.title, sourceUrl: permit.sourceUrl, category: 'building', sourceType: 'government', registryPrefix: 'permit-contractor', signalPrefix: 'permit' })), asOf).state, recordsCheckedOn: asOf };
+      if (state.recordsCheckedOn === asOf && state.spendingCheckedOn === asOf && state.verticalsCheckedOn === asOf) return { workspace: { ...workspaceView(state, asOf), issueKey: 'DEMO-1' } } as T;
+      state = await importAllVerticals(state, asOf, { awards: globalThis.fetch.bind(globalThis), awardsBase: '/spending', loans: globalThis.fetch.bind(globalThis), loansBase: '/loans', permits: globalThis.fetch.bind(globalThis), permitsBase: '/permits' });
       localStorage.setItem(localKey, JSON.stringify(state));
       return { workspace: { ...workspaceView(state, asOf), issueKey: 'DEMO-1' } } as T;
     }

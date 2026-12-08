@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { confirmIcp } from '../src/app/service';
-import { collapseSpendingDuplicates, importDatedRecords, importSpending } from '../src/app/publicAwards';
+import { collapseSpendingDuplicates, importDatedRecords, importSpending, verticalQueries } from '../src/app/publicAwards';
 import { mapLoanRows } from '../src/integrations/loans';
 import { mapPermitRows } from '../src/integrations/permits';
 import { mapSpendingRows } from '../src/integrations/spending';
@@ -63,4 +63,7 @@ test('loan filings and permits keep the company, date, and public page, and add 
   assert.equal(saved.state.contacts.length, 0);
   assert.equal(saved.state.signals[0].sourceType, 'loan_filing');
   assert.throws(() => importDatedRecords(confirmed, [{ recordId: '2026-1', companyName: 'Nope', date: '2026-12-06', title: 'Permit', sourceUrl: 'https://example.com/permit', category: 'building', sourceType: 'government', registryPrefix: 'permit-contractor', signalPrefix: 'permit' }], '2026-12-07'), /not recognized/);
+  assert.ok(verticalQueries.some(query => query.vertical === 'Fintech'));
+  const fintech = importDatedRecords(confirmed, [{ recordId: loan.filingId, companyName: 'NORTH PAYMENT LLC', date: loan.date, title: loan.title, sourceUrl: loan.sourceUrl, category: 'money_moving', sourceType: 'loan_filing', registryPrefix: 'loan-debtor', signalPrefix: 'loan' }], '2026-12-07', 'Fintech');
+  assert.equal(fintech.state.companies.find(company => company.name === 'NORTH PAYMENT LLC')?.vertical, 'Fintech');
 });

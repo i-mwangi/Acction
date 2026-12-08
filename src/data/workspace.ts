@@ -21,6 +21,7 @@ export interface Workspace {
   knowledge: ReturnType<typeof indexKnowledge>; issueBindings: Record<string, string>;
   spendingCheckedOn?: string;
   recordsCheckedOn?: string;
+  verticalsCheckedOn?: string;
   lists?: { id: string; name: string; companyIds: string[] }[];
   sequences?: { id: string; name: string; companyIds: string[]; mode: 'draft' | 'auto'; dailyCap: number; stopOnReply: boolean; stopOnBounce: boolean; stopOnUnsubscribe: boolean; paused: boolean; haltedCompanyIds: string[] }[];
   outcomes?: { id: string; companyId: string; result: 'won' | 'lost'; date: string; categories: Category[]; signalIds: string[]; lossReason: string; isSampleData: boolean; dimensionSnapshot?: Breakdown }[];
