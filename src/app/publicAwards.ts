@@ -1,5 +1,5 @@
 import { normalizeName } from '../engine/resolveEntity';
-import type { Signal, Vertical } from '../engine/types';
+import type { Category, Signal, Source, Vertical } from '../engine/types';
 import { verticals } from '../engine/types';
 import type { SpendingRecord } from '../integrations/spending';
 import type { Workspace } from '../data/workspace';
@@ -8,11 +8,35 @@ import { ingestSignal } from './workflows';
 
 const spendingHosts = new Set(['www.usaspending.gov']);
 
+const skippedWords = new Set(['production', 'services', 'systems', 'equipment', 'company', 'industry', 'business', 'management', 'solutions', 'control', 'controls']);
+
 export function spendingKeyword(state: Workspace) {
+  const [keyword] = recordKeywords(state);
+  if (!keyword) throw new Error('Confirm an industry before spending records are watched.');
+  return keyword;
+}
+
+export function recordKeywords(state: Workspace) {
   if (!state.knowledge.rules.length) throw new Error('Confirm your ICP before spending records are watched.');
-  const industry = state.knowledge.rules.find(rule => rule.key === 'industries')?.values[0];
-  if (!industry) throw new Error('Confirm an industry before spending records are watched.');
-  return industry;
+  const terms: string[] = [];
+  const seen = new Set<string>();
+  const add = (value: string) => {
+    const term = value.replace(/[^A-Za-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+    const key = term.toLowerCase();
+    if (term.length < 4 || term.length > 40 || seen.has(key)) return;
+    seen.add(key);
+    terms.push(term);
+  };
+  const rules = [...state.knowledge.rules.filter(rule => rule.key === 'industries'), ...state.knowledge.rules.filter(rule => rule.key === 'pains')];
+  for (const rule of rules) {
+    for (const value of rule.values) {
+      for (const word of value.split(/[^A-Za-z0-9]+/)) {
+        if (!skippedWords.has(word.toLowerCase())) add(word);
+      }
+    }
+  }
+  if (!terms.length) throw new Error('Confirm an industry before spending records are watched.');
+  return terms.slice(0, 4);
 }
 
 export function spendingVertical(industry: string): Vertical {
@@ -49,6 +73,38 @@ export function importSpending(state: Workspace, records: SpendingRecord[], asOf
       next = { ...next, companies: next.companies.map(item => item.companyId === company!.companyId ? company! : item) };
     }
     const signal: Signal = { signalId, companyId: company.companyId, category: 'contracts', sourceType: 'contract_award', date: record.date, title: record.title, sourceUrl: source.toString(), isSampleData: false };
+    next = ingestSignal(next, signal);
+    imported += 1;
+  }
+  return { state: next, imported };
+}
+
+const recordHosts = new Set(['www.usaspending.gov', 'data.ct.gov', 'abc.austintexas.gov']);
+
+export function importDatedRecords(state: Workspace, records: { recordId: string; companyName: string; date: string; title: string; sourceUrl: string; category: Category; sourceType: Source; registryPrefix: string; signalPrefix: string }[], asOf: string) {
+  const vertical = spendingVertical(spendingKeyword(state));
+  const industry = spendingKeyword(state);
+  const today = dateValue(asOf);
+  let next = state;
+  let imported = 0;
+  for (const record of records.slice(0, 8)) {
+    const source = new URL(record.sourceUrl);
+    if (source.protocol !== 'https:' || !recordHosts.has(source.hostname) || source.username || source.password) throw new Error('Spending source page is not recognized');
+    if (!/^[A-Za-z0-9-]{3,40}$/.test(record.recordId) || dateValue(record.date) > today || !normalizeName(record.companyName)) continue;
+    const signalId = `${record.signalPrefix}-${record.recordId}`;
+    const recipient = normalizeName(record.companyName);
+    if (next.signals.some(signal => signal.signalId === signalId || signal.sourceUrl === source.toString())) continue;
+    const registryId = `${record.registryPrefix}:${recipient}`;
+    let company = next.companies.find(item => !item.isSampleData && (item.registryIds?.includes(registryId) || normalizeName(item.name) === recipient));
+    if (!company) {
+      company = { companyId: `comp_${crypto.randomUUID()}`, name: record.companyName, vertical, industry, isSampleData: false, registryIds: [registryId] };
+      next = { ...next, companies: [...next.companies, company] };
+    } else if (!company.registryIds?.includes(registryId)) {
+      const registryIds = [...(company.registryIds ?? []), registryId];
+      company = { ...company, registryIds };
+      next = { ...next, companies: next.companies.map(item => item.companyId === company!.companyId ? company! : item) };
+    }
+    const signal: Signal = { signalId, companyId: company.companyId, category: record.category, sourceType: record.sourceType, date: record.date, title: record.title, sourceUrl: source.toString(), isSampleData: false };
     next = ingestSignal(next, signal);
     imported += 1;
   }

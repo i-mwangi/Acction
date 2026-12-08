@@ -15,7 +15,7 @@ export function workspaceView(state: Workspace, asOf: string) {
   });
   const order = ['S', 'A', 'B', 'C'];
   accounts.sort((a, b) => order.indexOf(a.tier) - order.indexOf(b.tier) || b.icpScore - a.icpScore || a.name.localeCompare(b.name));
-  return { hubspot: state.hubspot, accounts, reviews: state.reviews, knowledge: state.knowledge, asOf, spendingCheckedOn: state.spendingCheckedOn, issueBindings: state.issueBindings, lists: state.lists ?? [], sequences: state.sequences ?? [], outcomes: state.outcomes ?? [], learnedWeights: state.learnedWeights, sampleLearnedWeights: state.sampleLearnedWeights, recents: state.recents ?? [], enrichmentRequests: state.enrichmentRequests ?? [] };
+  return { hubspot: state.hubspot, accounts, reviews: state.reviews, knowledge: state.knowledge, asOf, spendingCheckedOn: state.spendingCheckedOn, recordsCheckedOn: state.recordsCheckedOn, issueBindings: state.issueBindings, lists: state.lists ?? [], sequences: state.sequences ?? [], outcomes: state.outcomes ?? [], learnedWeights: state.learnedWeights, sampleLearnedWeights: state.sampleLearnedWeights, recents: state.recents ?? [], enrichmentRequests: state.enrichmentRequests ?? [] };
 }
 export type WorkspaceView = ReturnType<typeof workspaceView>;
 export type Prospect = WorkspaceView['accounts'][number];

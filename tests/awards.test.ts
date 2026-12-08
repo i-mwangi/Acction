@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { confirmIcp } from '../src/app/service';
-import { collapseSpendingDuplicates, importSpending } from '../src/app/publicAwards';
+import { collapseSpendingDuplicates, importDatedRecords, importSpending } from '../src/app/publicAwards';
+import { mapLoanRows } from '../src/integrations/loans';
+import { mapPermitRows } from '../src/integrations/permits';
 import { mapSpendingRows } from '../src/integrations/spending';
 import { emptyWorkspace } from '../src/data/workspace';
 
@@ -45,4 +47,20 @@ test('an earlier spending save is not copied when the same record is checked aga
 test('a spending record from an unrecognized page is refused', () => {
   const confirmed = confirmIcp(emptyWorkspace(), { industries: 'Manufacturing' }, asOf);
   assert.throws(() => importSpending(confirmed, [{ ...award, sourceUrl: 'https://example.com/award' }], asOf), /not recognized/);
+});
+
+test('loan filings and permits keep the company, date, and public page, and add no person', () => {
+  const [loan] = mapLoanRows([{ id_lien_flng_nbr: '0005425622', debtor_nm_bus: 'BELLE FOODS & PIZZA LLC', dt_accept: '2026-12-07T00:00:00.000', sec_party_nm_bus: 'FIRST CORPORATE SOLUTIONS', cd_flng_type: 'ORIG FIN STMT' }, { id_lien_flng_nbr: '0003159456', debtor_nm_bus: 'DEVS FOODS, LLC', dt_accept: '2026-12-03T00:00:00.000', cd_flng_type: 'AMENDMENT' }], '2026-12-07');
+  assert.equal(loan.debtorName, 'BELLE FOODS & PIZZA LLC');
+  assert.equal(loan.date, '2026-12-07');
+  assert.match(loan.sourceUrl, /^https:\/\/data\.ct\.gov\//);
+  const [permit] = mapPermitRows([{ permit_number: '2026-155476 MP', contractor_company_name: 'Mission Restaurant Supply Co.', issue_date: '2026-12-06T00:00:00.000', description: 'Refrigeration ONLY installing walk in boxes', link: { url: 'https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13811824' } }, { permit_number: '1', contractor_company_name: 'Nope', issue_date: '2026-12-06T00:00:00.000', description: 'Food', link: { url: 'https://example.com/permit' } }], '2026-12-07');
+  assert.equal(permit.companyName, 'Mission Restaurant Supply Co.');
+  assert.equal(permit.permitId, '2026-155476-MP');
+  const confirmed = confirmIcp(emptyWorkspace(), { industries: 'Food Production' }, asOf);
+  const saved = importDatedRecords(confirmed, [{ recordId: loan.filingId, companyName: loan.debtorName, date: loan.date, title: loan.title, sourceUrl: loan.sourceUrl, category: 'money_moving', sourceType: 'loan_filing', registryPrefix: 'loan-debtor', signalPrefix: 'loan' }], '2026-12-07');
+  assert.equal(saved.imported, 1);
+  assert.equal(saved.state.contacts.length, 0);
+  assert.equal(saved.state.signals[0].sourceType, 'loan_filing');
+  assert.throws(() => importDatedRecords(confirmed, [{ recordId: '2026-1', companyName: 'Nope', date: '2026-12-06', title: 'Permit', sourceUrl: 'https://example.com/permit', category: 'building', sourceType: 'government', registryPrefix: 'permit-contractor', signalPrefix: 'permit' }], '2026-12-07'), /not recognized/);
 });

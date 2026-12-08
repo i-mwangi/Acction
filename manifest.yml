@@ -185,6 +185,10 @@ permissions:
           inScopeEUD: true
         - address: https://api.usaspending.gov
           inScopeEUD: false
+        - address: https://data.ct.gov
+          inScopeEUD: false
+        - address: https://data.austintexas.gov
+          inScopeEUD: false
   scopes:
     - storage:app
     - read:page:confluence
