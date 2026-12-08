@@ -4,5 +4,5 @@ export default defineConfig({
   plugins: [react()],
   base: './',
   build: { outDir: 'dist', emptyOutDir: true },
-  server: { proxy: { '/usaspending': { target: 'https://api.usaspending.gov', changeOrigin: true, rewrite: path => path.replace(/^\/usaspending/, '') } } },
+  server: { proxy: { '/spending': { target: 'https://api.usaspending.gov', changeOrigin: true, rewrite: path => path.replace(/^\/spending/, '') } } },
 });

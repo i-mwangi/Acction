@@ -53,7 +53,7 @@ body,.workspace-app{background:#1c1e1e}
 .window-section h3,.overview-evidence h3{font-family:inherit;font-size:14px}
 .prospects-heading{margin-bottom:16px}
 .prospects-heading h1{font-size:16px;margin:0}
-.prospects-heading p{display:none}
+.prospects-heading p{display:none}.prospects-heading .task-note{display:block;max-width:640px;margin:8px 0 0;color:#8e8e8e;font-size:12px;line-height:1.45}
 .prospect-filters,.bulk-toolbar{margin-bottom:10px}
 .home-main{background:radial-gradient(ellipse at 50% 28%,#202424 0,#191d1d 52%,#171b1b 100%)}
 .home-hero{max-width:720px;margin-top:80px}

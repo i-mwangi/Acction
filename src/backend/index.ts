@@ -12,9 +12,7 @@ import { commandPreview } from '../app/commands';
 import { refreshWarmPaths, publishMilestones, verifyGraphConnection } from './graph';
 import { requireAppLicense } from './licensing';
 import { connectHubSpot, syncHubSpot, disconnectHubSpot, syncHubSpotIfConnected } from './hubspot';
-import { awardKeyword, importContractAwards } from '../app/publicAwards';
-import { searchContractAwards } from '../integrations/usaspending';
-import { verticals } from '../engine/types';
+import { rememberSpendingWatch } from './spending';
 
 const resolver = new Resolver();
 type Request = { payload: Record<string, unknown>; context: { accountId?: string; moduleKey?: string; extension?: { issue?: { key?: string } } } };
@@ -25,7 +23,11 @@ const mutate = async (request: Request, change: (state: Workspace) => Workspace)
 function response(request: Request, state: Workspace) {
   return { ...workspaceView(state, today()), issueKey: request.context.extension?.issue?.key ?? null };
 }
-resolver.define('getWorkspace', async (request: Request) => response(request, await read(request)));
+resolver.define('getWorkspace', async (request: Request) => {
+  const state = await read(request);
+  await rememberSpendingWatch(request.context, state);
+  return response(request, state);
+});
 resolver.define('loadSamples', async (request: Request) => mutate(request, state => loadSamples(state, today())));
 resolver.define('simulateSignal', async (request: Request) => mutate(request, state => simulateSignal(state, text(request.payload.companyId), today())));
 resolver.define('decideReview', async (request: Request) => mutate(request, state => decideReview(state, text(request.payload.reviewId), text(request.payload.decision))));
@@ -72,15 +74,10 @@ resolver.define('indexPages', async (request: Request) => {
   return mutate(request, state => replaceKnowledge(state, pages, today()));
 });
 resolver.define('clearIndex', async (request: Request) => mutate(request, state => replaceKnowledge(state, [], today())));
-resolver.define('confirmIcp', async (request: Request) => mutate(request, state => confirmIcp(state, request.payload, today())));
-resolver.define('findContractAwards', async (request: Request) => {
-  const vertical = request.payload.vertical;
-  if (typeof vertical !== 'string' || !(verticals as readonly string[]).includes(vertical)) throw new Error('Choose a supported vertical');
-  const asOf = today();
-  const current = await read(request);
-  const awards = await searchContractAwards(awardKeyword(current), asOf, (url, init) => api.fetch(url, { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: typeof init.body === 'string' ? init.body : '' }), 'https://api.usaspending.gov');
-  const imported = importContractAwards(current, awards, vertical, asOf);
-  return { imported: imported.imported, workspace: response(request, await changeWorkspace(request.context, () => imported.state)) };
+resolver.define('confirmIcp', async (request: Request) => {
+  const state = await changeWorkspace(request.context, current => confirmIcp(current, request.payload, today()));
+  await rememberSpendingWatch(request.context, state);
+  return response(request, state);
 });
 resolver.define('readPages', async (request: Request) => {
   const ids = request.payload.pageIds;

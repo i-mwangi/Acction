@@ -168,6 +168,12 @@ modules:
       handler: backend/tools.summarizeIcp
     - key: graph-connection
       handler: backend/graph.onConnectionChange
+    - key: watch-spending
+      handler: backend/spending.watch
+  scheduledTrigger:
+    - key: watch-spending-daily
+      function: watch-spending
+      interval: day
 resources:
   - key: main
     path: dist
