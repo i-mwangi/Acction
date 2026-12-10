@@ -14,7 +14,7 @@ export function mapLoanRows(rows: LoanRow[], asOf: string): LoanFiling[] {
     const debtorName = row.debtor_nm_bus?.trim();
     const date = row.dt_accept?.slice(0, 10) ?? '';
     const started = Date.parse(`${date}T00:00:00Z`);
-    if (!filingId || !/^\d{6,12}$/.test(filingId) || !debtorName || row.cd_flng_type !== 'ORIG FIN STMT' || !/^\d{4}-\d{2}-\d{2}$/.test(date) || started < earliest || started > today) continue;
+    if (!filingId || !/^\d{6,12}$/.test(filingId) || !debtorName || row.cd_flng_type !== 'ORIG FIN STMT' || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(started) || new Date(started).toISOString().slice(0, 10) !== date || started < earliest || started > today) continue;
     const lender = row.sec_party_nm_bus?.trim();
     filings.push({
       filingId,
@@ -35,5 +35,6 @@ export async function searchLoanFilings(keywords: string[], asOf: string, fetchI
   const response = await fetchImpl(`${baseUrl}/resource/xfev-8smz.json?$select=id_lien_flng_nbr,debtor_nm_bus,dt_accept,sec_party_nm_bus,cd_flng_type&$where=${encodeURIComponent(where)}&$order=dt_accept DESC&$limit=8`, { method: 'GET', headers: { Accept: 'application/json' } });
   if (!response.ok) throw new Error(`Loan filing search failed (${response.status})`);
   const rows = await response.json() as LoanRow[];
+  if (!Array.isArray(rows)) throw new Error('Unexpected loan filing response');
   return mapLoanRows(rows, asOf).slice(0, 8);
 }

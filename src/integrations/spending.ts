@@ -17,7 +17,7 @@ export function mapSpendingRows(rows: AwardRow[], asOf: string): SpendingRecord[
     const date = row['Start Date']?.trim() ?? '';
     const generated = row.generated_internal_id?.trim();
     const started = Date.parse(`${date}T00:00:00Z`);
-    if (!awardId || !recipientName || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !generated || started < earliest || started > today) continue;
+    if (!awardId || !recipientName || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(started) || new Date(started).toISOString().slice(0, 10) !== date || !generated || started < earliest || started > today) continue;
     const amount = Number.isFinite(row['Award Amount']) ? `$${Math.round(row['Award Amount'] as number).toLocaleString('en-US')} ` : '';
     const description = (row.Description ?? `Contract ${awardId}`).replace(/\s+/g, ' ').trim();
     const agency = row['Awarding Agency']?.trim();
@@ -45,5 +45,6 @@ export async function searchSpending(keyword: string, asOf: string, fetchImpl: (
   });
   if (!response.ok) throw new Error(`Spending search failed (${response.status})`);
   const body = await response.json() as { results?: AwardRow[] };
-  return mapSpendingRows(body.results ?? [], asOf).slice(0, 8);
+  if (!body || !Array.isArray(body.results)) throw new Error('Unexpected spending response');
+  return mapSpendingRows(body.results, asOf).slice(0, 8);
 }
