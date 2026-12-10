@@ -8,7 +8,7 @@ Instead of treating a single clue as buying intent, the engine looks for recent 
 
 The application is registered in the **Acction** Atlassian Developer Space, with development, staging, and production environments. The registered app ID is in `manifest.yml`.
 
-**Development 2.4.0** is installed on `one-atlas-mzby.atlassian.net`; **production 3.0.0** is deployed with Marketplace licensing enabled. The fresh QA site `acction-qa.atlassian.net` was verified with the earlier unlicensed production 2.1.0 installation. Forge versions each environment independently. Staging exists but has not been deployed in this release.
+The development installation is on `one-atlas-mzby.atlassian.net`; production uses Marketplace licensing. Version numbers are tracked independently in the Forge Developer Console. The fresh QA site `acction-qa.atlassian.net` was verified with the earlier unlicensed production 2.1.0 installation. Forge versions each environment independently. Staging exists but has not been deployed in this release.
 
 Live checks verified signal promotion, buyer profiles, shared workspace storage, real Confluence indexing, Rovo source-cited timelines, and external Codex MCP calls to ranked prospects and buyer timelines. Teamwork Graph returned real contributors to the demo site's CodeCrafters account document. The connected graph accepted an explicitly labeled, owner-only verification milestone, and the SDK read it back successfully. This verifies write/read connectivity; real prospect milestone publication has not been exercised with real customer evidence.
 
@@ -74,10 +74,10 @@ npm run check:manifest
 npm run test:browser
 ```
 
-- `npm test` runs the engine and workflow suite through `tsx`; the latest completed run passed **36 tests**, including trusted identity handling, owner-only graph verification markers, and production license enforcement.
+- `npm test` runs the engine and workflow suite through `tsx`; the latest completed run passed **57 tests**, including trusted identity handling, owner-only graph verification markers, and production license enforcement.
 - `typecheck` checks TypeScript; `build` also produces the Custom UI resource in `dist/`.
 - `check:manifest` runs the Forge manifest schema validator. It does not replace authenticated `forge lint`, deployment, or installed-site checks.
-- Browser tests use installed Google Chrome and serve the production build on port **5178**. All **11 browser scenarios** pass, including the four-tab flows, signal promotion, merge review, CSV, sequence safeguards, deal attribution, Slack previews, and validation-error recovery inside dialogs. Screenshots and traces are written to ignored `test-results/`.
+- Browser tests use installed Google Chrome and serve the production build on port **5178**. All **15 browser scenarios** pass, including the four-tab flows, signal promotion, merge review, CSV, sequence safeguards, deal attribution, Slack previews, and validation-error recovery inside dialogs. Screenshots and traces are written to ignored `test-results/`.
 
 The root TypeScript configuration permits backend emission for Forge's `ts-loader`. Type checks use `tsc --noEmit`; local tests and the CLI demo use `tsx` so their extensionless imports also work outside Forge.
 
@@ -217,4 +217,12 @@ In the installed development app, open Connections, enter your HubSpot account I
 
 Sync reads at most 100 companies and 300 contacts in one bounded batch. Only returned CRM associations attach contacts to companies. It does not infer employees from email domains or claim a complete staff directory. Repeated syncs upsert stable HubSpot IDs; uncertain identities require merge review. Archived/deleted CRM records are not automatically removed in this version. Keys are scoped by the owner; the account ID is supplied by the owner and is not independently verified by the API.
 
-Lead-finding chat requests refresh a connected CRM, then open the Leads table with matching stored records. A failed refresh falls back to stored results with a visible notice. Imported records remain unverified watchlist records until corroborating operational evidence is attached. The demo workspace still has a 200 KB storage bound; larger catalog storage and resumable full-portal synchronization are future work. No CRM data is sent back to HubSpot, no outreach is sent, and external prospect discovery is not connected.
+Lead-finding chat requests refresh a connected CRM, then open the Leads table with matching stored records. A failed refresh falls back to stored results with a visible notice. Imported records remain unverified watchlist records until corroborating operational evidence is attached. The demo workspace still has a 200 KB storage bound; larger catalog storage and resumable full-portal synchronization are future work. No CRM data is sent back to HubSpot, no outreach is sent, and no worldwide company/contact discovery provider is connected.
+
+### Public-record checks and uploaded playbooks
+
+Public-record checks use up to four phrases from the confirmed industry/pain rules, querying US contract awards, Connecticut UCC filings, and Austin permits. These sources are limited regional datasets, not worldwide coverage. A keyword match never verifies the recipient's industry: new public-record companies remain Unclassified. Name-only matches (including legacy IDs generated from company names) hold evidence in Manual Merge Review; automatic attachment requires name similarity of at least 0.88 and an independent identity anchor. Fictional sample companies are excluded from live identity matching.
+
+Austin's feed identifies the contractor, so permits enter the Permit evidence inbox without creating a buyer or qualifying a company. Review the linked source, select the actual owner/occupier, and explicitly confirm it before linking evidence. Dismissed permits stay dismissed. Public-source failures are shown individually and remain retryable using Check public records / retry. Daily checks mark completion only on success. Results are applied to the latest workspace under its write lock; results from an obsolete ICP are discarded.
+
+Uploaded playbooks, original files, draft notes and edited ICP fields persist across navigation and reload in IndexedDB, scoped to the current Atlassian account and site (or the separate localhost preview). The library has an 8 MB total bound. These files stay in that browser, do not sync between devices, and can be removed with the row's Remove action. Confirmed ICP rules are saved separately in the Forge workspace. Browser tests use controlled public-source responses to test failures and retries without contacting real services; live provider availability and Forge deployment require separate verification.
