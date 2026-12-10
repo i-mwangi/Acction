@@ -74,10 +74,10 @@ npm run check:manifest
 npm run test:browser
 ```
 
-- `npm test` runs the engine and workflow suite through `tsx`; the latest completed run passed **57 tests**, including trusted identity handling, owner-only graph verification markers, and production license enforcement.
+- `npm test` runs the engine and workflow suite through `tsx`; the latest completed run passed **63 tests**, including trusted identity handling, owner-only graph verification markers, and production license enforcement.
 - `typecheck` checks TypeScript; `build` also produces the Custom UI resource in `dist/`.
 - `check:manifest` runs the Forge manifest schema validator. It does not replace authenticated `forge lint`, deployment, or installed-site checks.
-- Browser tests use installed Google Chrome and serve the production build on port **5178**. All **15 browser scenarios** pass, including the four-tab flows, signal promotion, merge review, CSV, sequence safeguards, deal attribution, Slack previews, and validation-error recovery inside dialogs. Screenshots and traces are written to ignored `test-results/`.
+- Browser tests use installed Google Chrome and serve the production build on port **5178**. All **17 browser scenarios** pass, including the four-tab flows, signal promotion, merge review, CSV, sequence safeguards, deal attribution, Slack previews, and validation-error recovery inside dialogs. Screenshots and traces are written to ignored `test-results/`.
 
 The root TypeScript configuration permits backend emission for Forge's `ts-loader`. Type checks use `tsc --noEmit`; local tests and the CLI demo use `tsx` so their extensionless imports also work outside Forge.
 
@@ -217,7 +217,17 @@ In the installed development app, open Connections, enter your HubSpot account I
 
 Sync reads at most 100 companies and 300 contacts in one bounded batch. Only returned CRM associations attach contacts to companies. It does not infer employees from email domains or claim a complete staff directory. Repeated syncs upsert stable HubSpot IDs; uncertain identities require merge review. Archived/deleted CRM records are not automatically removed in this version. Keys are scoped by the owner; the account ID is supplied by the owner and is not independently verified by the API.
 
-Lead-finding chat requests refresh a connected CRM, then open the Leads table with matching stored records. A failed refresh falls back to stored results with a visible notice. Imported records remain unverified watchlist records until corroborating operational evidence is attached. The demo workspace still has a 200 KB storage bound; larger catalog storage and resumable full-portal synchronization are future work. No CRM data is sent back to HubSpot, no outreach is sent, and no worldwide company/contact discovery provider is connected.
+Lead-finding chat requests refresh a connected CRM, then open the Leads table with matching stored records and profiles from a connected People Data Labs account. A failed refresh falls back to stored results with a visible notice. Imported records remain unverified watchlist records until corroborating operational evidence is attached. The demo workspace still has a 200 KB storage bound; larger catalog storage and resumable full-portal synchronization are future work. No CRM data is sent back to HubSpot, and no outreach is sent.
+
+### Worldwide company discovery (People Data Labs)
+
+Create your own [PDL account](https://dashboard.peopledatalabs.com/), check that Company Search access and your data-use rights permit the intended app use, then enter your key in the installed Forge app under Connections → Worldwide company discovery. The localhost preview never accepts keys. Forge stores credentials with `kvs.setSecret`, scoped to the authenticated account and installation. Connecting runs a no-match Company Search access check; no actual company is intentionally retrieved by that check.
+
+Confirm real target industries and optional employee-count ranges in Knowledge Base. A command such as “Find me 12 leads in my ICP” refreshes HubSpot, counts matching stored real companies, then searches for the shortfall. PDL queries have no country restriction; actual coverage and available fields depend on the provider and plan. Matching uses the selected industry phrases and employee counts. Roles, technologies, pains, verified contacts and urgent buying intent are not inferred from company search. Unsupported taxonomy/unknown size can mean fewer matches; the app does not invent the remainder.
+
+Each search requests at most 25 company profiles, bounded further by the shortfall and the owner's configured 1–100 daily requested-record cap. A per-user lock serializes searches. The maximum record allowance is reserved before the provider call and retained on failures, so this is a conservative local request cap, not an invoice or guaranteed number of imported records. [PDL bills Company Search by returned records](https://docs.peopledatalabs.com/docs/quickstart-company-search-api); monitor your provider account's monthly quota as well. No paid plan is purchased by Acction.
+
+Returned profiles can supply name, website, company LinkedIn, industry, employee count, description, headquarters, country, and founding year. Missing fields stay unknown. Company pages show available links and dated provider attribution; no URLs or contact details are guessed. Provider profiles merge with HubSpot records only with a name match plus an independent anchor; uncertain matches go to Manual Merge Review. CRM contacts and existing buying evidence are retained. New profiles create no operational signals and stay on the watchlist until corroborated. Disconnecting removes the saved key and retains imported profiles. An API key with suitable access and an installed app upgrade are required before a live round-trip can be verified.
 
 ### Public-record checks and uploaded playbooks
 
