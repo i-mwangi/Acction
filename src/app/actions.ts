@@ -1,5 +1,5 @@
 import type { Workspace } from '../data/workspace';
-import { addEvidence, addLead, addToList, applyLearning, createSequence, recordOutcome, selectedCompanies, stopSequenceOnEvent, updateSequence } from './workflows';
+import { addEvidence, addLead, addToList, applyLearning, createSequence, recordOutcome, resolvePermit, selectedCompanies, stopSequenceOnEvent, updateSequence } from './workflows';
 import { importCsv } from './csv';
 export function workflowMutation(state: Workspace, action: string, payload: Record<string, unknown>, asOf: string): Workspace {
   switch (action) {
@@ -11,6 +11,7 @@ export function workflowMutation(state: Workspace, action: string, payload: Reco
     case 'applyLearning': return applyLearning(state, payload.sample === true);
     case 'addLead': return addLead(state, payload);
     case 'addEvidence': return addEvidence(state, payload, asOf);
+    case 'resolvePermit': return resolvePermit(state, payload);
     case 'importCsv': if (typeof payload.csv !== 'string') throw new Error('CSV text is required'); return importCsv(state, payload.csv);
     case 'queueEnrichment': {
       const companyIds = selectedCompanies(state, payload.companyIds);
@@ -19,4 +20,4 @@ export function workflowMutation(state: Workspace, action: string, payload: Reco
     default: throw new Error('Unknown workflow action');
   }
 }
-export const workflowActions = ['addToList', 'createSequence', 'updateSequence', 'sequenceEvent', 'recordOutcome', 'applyLearning', 'addLead', 'addEvidence', 'importCsv', 'queueEnrichment'];
+export const workflowActions = ['addToList', 'createSequence', 'updateSequence', 'sequenceEvent', 'recordOutcome', 'applyLearning', 'addLead', 'addEvidence', 'resolvePermit', 'importCsv', 'queueEnrichment'];

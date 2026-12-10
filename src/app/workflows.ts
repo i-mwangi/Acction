@@ -11,6 +11,17 @@ export function selectedCompanies(state: Workspace, ids: unknown): string[] {
   if (!Array.isArray(ids) || !ids.length || ids.length > 200 || ids.some(id => typeof id !== 'string' || !state.companies.some(company => company.companyId === id))) throw new Error('Select existing prospects');
   return [...new Set(ids)] as string[];
 }
+export function resolvePermit(state: Workspace, input: Record<string, unknown>): Workspace {
+  const candidate = state.permitCandidates?.find(item => item.permitId === input.permitId);
+  if (!candidate) throw new Error('Permit is no longer awaiting review');
+  const remaining = state.permitCandidates!.filter(item => item.permitId !== candidate.permitId);
+  const reviewedPermitIds = [...new Set([...(state.reviewedPermitIds ?? []), candidate.permitId])];
+  if (input.decision === 'dismiss') return { ...state, permitCandidates: remaining, reviewedPermitIds };
+  const company = state.companies.find(item => item.companyId === input.companyId && !item.isSampleData);
+  if (!company || input.confirmed !== true) throw new Error('Confirm the actual owner or occupier before linking a permit');
+  const signal: Signal = { signalId: `permit-${candidate.permitId}`, companyId: company.companyId, date: candidate.date, title: candidate.title, sourceUrl: candidate.sourceUrl, category: 'building', sourceType: 'government', isSampleData: false };
+  return { ...ingestSignal(state, signal), permitCandidates: remaining, reviewedPermitIds };
+}
 export function addToList(state: Workspace, ids: unknown, name: unknown): Workspace {
   const companyIds = selectedCompanies(state, ids), listName = clean(name, 'list name', 80);
   const lists = [...(state.lists ?? [])];
