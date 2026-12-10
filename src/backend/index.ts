@@ -12,7 +12,7 @@ import { commandPreview } from '../app/commands';
 import { refreshWarmPaths, publishMilestones, verifyGraphConnection } from './graph';
 import { requireAppLicense } from './licensing';
 import { connectHubSpot, syncHubSpot, disconnectHubSpot, syncHubSpotIfConnected } from './hubspot';
-import { rememberSpendingWatch } from './spending';
+import { rememberSpendingWatch, refreshPublicRecords } from './spending';
 
 const resolver = new Resolver();
 type Request = { payload: Record<string, unknown>; context: { accountId?: string; moduleKey?: string; extension?: { issue?: { key?: string } } } };
@@ -74,6 +74,7 @@ resolver.define('indexPages', async (request: Request) => {
   return mutate(request, state => replaceKnowledge(state, pages, today()));
 });
 resolver.define('clearIndex', async (request: Request) => mutate(request, state => replaceKnowledge(state, [], today())));
+resolver.define('watchSpending', async (request: Request) => ({ workspace: response(request, await refreshPublicRecords(request.context)) }));
 resolver.define('confirmIcp', async (request: Request) => {
   const state = await changeWorkspace(request.context, current => confirmIcp(current, request.payload, today()));
   await rememberSpendingWatch(request.context, state);
