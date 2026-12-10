@@ -41,6 +41,8 @@ export async function call<T = unknown>(name: string, payload: Record<string, un
     case 'connectHubSpot':
     case 'syncHubSpot':
     case 'disconnectHubSpot': throw new Error('Connect HubSpot in the installed Forge app. Credentials are never stored in this local preview.');
+    case 'connectDiscovery':
+    case 'disconnectDiscovery': throw new Error('Connect People Data Labs in the installed Forge app. API keys are never stored in this preview.');
     case 'getWorkspace': break;
     case 'runCommand': {
       const result = commandPreview(state, String(payload.prompt), String(payload.icp), asOf);
