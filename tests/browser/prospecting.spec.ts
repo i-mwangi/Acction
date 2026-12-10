@@ -1,6 +1,9 @@
 import { test, expect } from '@playwright/test';
 
 test('notes become a confirmed ICP, then two records qualify the account', async ({ page }) => {
+  await page.route('**/spending/**', route => route.fulfill({ json: { results: [] } }));
+  await page.route('**/loans/**', route => route.fulfill({ json: [] }));
+  await page.route('**/permits/**', route => route.fulfill({ json: [] }));
   await page.clock.setFixedTime(new Date('2026-12-05T09:00:00Z'));
   await page.addInitScript(() => localStorage.removeItem('acction-preview-v2'));
   await page.goto('/');
