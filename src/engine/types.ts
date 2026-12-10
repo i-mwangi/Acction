@@ -14,7 +14,7 @@ export interface Identity {
 }
 export interface Company extends Identity {
   companyId: string;
-  vertical: Vertical;
+  vertical: Vertical | 'Unclassified';
   isSampleData: boolean;
   industry?: string;
   employeeCount?: number;
