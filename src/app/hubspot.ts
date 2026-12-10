@@ -1,6 +1,8 @@
 import type { Workspace } from '../data/workspace';
 import type { Company, Contact, Vertical } from '../engine/types';
 import { nameSimilarity, resolveEntity } from '../engine/resolveEntity';
+import { companyLinkedInUrl, publicCompanyUrl } from '../engine/companyProfile';
+import { mergeEnrichment } from './discovery';
 
 export interface CrmRecord { id: string; properties: Record<string, string | null>; associations?: Record<string, { results: { id: string }[] }> }
 export interface HubSpotBatch { companies: CrmRecord[]; contacts: CrmRecord[]; hasMore: boolean }
@@ -10,7 +12,7 @@ type Http = (url: string, options: { headers: Record<string, string> }) => Promi
 export async function readHubSpot(token: string, http: Http): Promise<HubSpotBatch> {
   async function records(kind: 'companies' | 'contacts', pages: number) {
     const results: CrmRecord[] = []; let after: string | undefined;
-    const properties = kind === 'companies' ? 'name,domain,industry,numberofemployees' : 'firstname,lastname,email,phone,jobtitle';
+    const properties = kind === 'companies' ? 'name,domain,industry,numberofemployees,website,linkedin_company_page,description,city,state,country,founded_year' : 'firstname,lastname,email,phone,jobtitle';
     for (let page = 0; page < pages; page++) {
       const params = new URLSearchParams({ limit: '100', properties, associations: kind === 'contacts' ? 'companies' : 'contacts', archived: 'false' });
       if (after) params.set('after', after);
@@ -42,6 +44,13 @@ export function importHubSpot(state: Workspace, batch: HubSpotBatch, portalId: s
     const name = clean(record.properties.name); if (!name) continue;
     const registryId = `hubspot:${portalId}:${record.id}`;
     const incoming: Company = { companyId: registryId, name, domain: domain(record.properties.domain), registryIds: [registryId], vertical, industry: clean(record.properties.industry) || undefined, isSampleData: false, crmSource: { provider: 'HubSpot', portalId, recordId: record.id, importedAt: asOf } };
+    incoming.website = publicCompanyUrl(record.properties.website ?? record.properties.domain);
+    incoming.linkedinUrl = companyLinkedInUrl(record.properties.linkedin_company_page);
+    incoming.description = clean(record.properties.description, 1500) || undefined;
+    incoming.headquarters = [record.properties.city, record.properties.state, record.properties.country].map(value => clean(value)).filter(Boolean).join(', ') || undefined;
+    incoming.country = clean(record.properties.country) || undefined;
+    const founded = Number(record.properties.founded_year);
+    if (Number.isInteger(founded) && founded > 1000 && founded < 3000) incoming.foundedYear = founded;
     const size = Number(record.properties.numberofemployees);
     if (Number.isInteger(size) && size > 0) incoming.employeeCount = size;
     const approved = reviews.find(review => review.reviewId === `review:${registryId}` && review.status === 'approved');
@@ -50,7 +59,7 @@ export function importHubSpot(state: Workspace, batch: HubSpotBatch, portalId: s
     const existingId = companies.findIndex(company => !company.isSampleData && company.registryIds?.includes(registryId));
     if (existingId >= 0) {
       const existing = companies[existingId];
-      companies[existingId] = { ...existing, ...incoming, companyId: existing.companyId, registryIds: [...new Set([...(existing.registryIds ?? []), registryId])] };
+      companies[existingId] = mergeEnrichment(existing, incoming);
       mapped.set(record.id, existing.companyId); importedCompanies++; continue;
     }
     const resolution = resolveEntity(incoming, companies.filter(company => !company.isSampleData));
