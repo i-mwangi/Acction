@@ -13,6 +13,7 @@ import { refreshWarmPaths, publishMilestones, verifyGraphConnection } from './gr
 import { requireAppLicense } from './licensing';
 import { connectHubSpot, syncHubSpot, disconnectHubSpot, syncHubSpotIfConnected } from './hubspot';
 import { rememberSpendingWatch, refreshPublicRecords } from './spending';
+import { connectDiscovery, disconnectDiscovery, discoverIfConnected } from './discovery';
 
 const resolver = new Resolver();
 type Request = { payload: Record<string, unknown>; context: { accountId?: string; moduleKey?: string; extension?: { issue?: { key?: string } } } };
@@ -100,6 +101,8 @@ resolver.define('slackPreview', async (request: Request) => slackDigest(await re
 resolver.define('connectHubSpot', async (request: Request) => response(request, await connectHubSpot(request.context, request.payload)));
 resolver.define('syncHubSpot', async (request: Request) => response(request, await syncHubSpot(request.context)));
 resolver.define('disconnectHubSpot', async (request: Request) => response(request, await disconnectHubSpot(request.context)));
+resolver.define('connectDiscovery', async (request: Request) => response(request, await connectDiscovery(request.context, request.payload)));
+resolver.define('disconnectDiscovery', async (request: Request) => response(request, await disconnectDiscovery(request.context)));
 resolver.define('runCommand', async (request: Request) => {
   const prompt = request.payload.prompt, icp = request.payload.icp;
   if (typeof prompt !== 'string' || typeof icp !== 'string') throw new Error('Prompt and ICP are required');
@@ -107,6 +110,8 @@ resolver.define('runCommand', async (request: Request) => {
   if (/find|leads|prospects|accounts/i.test(prompt)) {
     try { await syncHubSpotIfConnected(request.context); }
     catch { syncWarning = 'HubSpot sync was unavailable. Showing previously stored results. '; }
+    try { syncWarning += await discoverIfConnected(request.context, prompt, icp); }
+    catch (error) { syncWarning += `${error instanceof Error ? error.message : 'Worldwide discovery was unavailable.'} Showing stored results. `; }
   }
   const state = await changeWorkspace(request.context, state => commandPreview(state, prompt, icp, today()).state);
   const result = commandPreview(state, prompt, icp, today());
