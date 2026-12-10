@@ -1,13 +1,18 @@
 import type { Workspace } from '../data/workspace';
 import { workspaceView } from './service';
 import { verticals } from '../engine/types';
+import { discoveryFilters, matchesDiscovery } from './discovery';
+export const selectedIcp = (prompt: string, icp: string) => verticals.find(vertical => prompt.toLowerCase().includes(vertical.toLowerCase())) ?? icp;
 export function commandPreview(state: Workspace, prompt: string, icp: string, asOf: string) {
   if (!prompt.trim() || prompt.length > 2000) throw new Error('Enter a command of up to 2000 characters');
   const view = workspaceView(state, asOf);
   const requested = Number(prompt.match(/\b(\d{1,3})\s+(?:leads|prospects|accounts)\b/i)?.[1] ?? 12);
   const detected = verticals.find(vertical => prompt.toLowerCase().includes(vertical.toLowerCase()));
   const vertical = detected ?? (icp === 'Primary ICP' ? null : icp);
-  const accounts = view.accounts.filter(account => (!vertical || account.vertical === vertical)).slice(0, Math.min(100, requested));
+  const accounts = view.accounts.filter(account => {
+    if (account.isSampleData) return !vertical || account.vertical === vertical;
+    try { return matchesDiscovery(account, discoveryFilters(state, selectedIcp(prompt, icp))); } catch { return false; }
+  }).slice(0, Math.min(100, requested));
   const intent = /set.?up|workspace|decide my icp/i.test(prompt) ? 'setup' : /summari[sz]e|understand my company/i.test(prompt) && !/find|leads|prospects/i.test(prompt) ? 'summary' : 'discover';
   const qualified = accounts.filter(account => account.outreachEligible).length;
   const icpConfirmed = view.knowledge.rules.length > 0;

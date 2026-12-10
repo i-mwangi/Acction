@@ -5,6 +5,7 @@ import type { KnowledgePage } from '../engine/knowledge';
 import { sampleWorkspace } from '../data/workspace';
 import type { Workspace } from '../data/workspace';
 import { addVerticalSamples } from '../data/verticals';
+import { mergeEnrichment } from './discovery';
 
 export function workspaceView(state: Workspace, asOf: string) {
   const live = state.companies.some(company => !company.isSampleData);
@@ -16,7 +17,7 @@ export function workspaceView(state: Workspace, asOf: string) {
   });
   const order = ['S', 'A', 'B', 'C'];
   companies.sort((a, b) => order.indexOf(a.tier) - order.indexOf(b.tier) || b.icpScore - a.icpScore || a.name.localeCompare(b.name));
-  return { publicRecordChecks: state.publicRecordChecks, permitCandidates: state.permitCandidates ?? [], hubspot: state.hubspot, accounts: companies, reviews: live ? state.reviews.filter(review => !review.isSampleData) : state.reviews, knowledge: state.knowledge, asOf, spendingCheckedOn: state.spendingCheckedOn, recordsCheckedOn: state.recordsCheckedOn, verticalsCheckedOn: state.verticalsCheckedOn, issueBindings: state.issueBindings, lists: state.lists ?? [], sequences: state.sequences ?? [], outcomes: state.outcomes ?? [], learnedWeights: state.learnedWeights, sampleLearnedWeights: state.sampleLearnedWeights, recents: state.recents ?? [], enrichmentRequests: state.enrichmentRequests ?? [] };
+  return { discovery: state.discovery, publicRecordChecks: state.publicRecordChecks, permitCandidates: state.permitCandidates ?? [], hubspot: state.hubspot, accounts: companies, reviews: live ? state.reviews.filter(review => !review.isSampleData) : state.reviews, knowledge: state.knowledge, asOf, spendingCheckedOn: state.spendingCheckedOn, recordsCheckedOn: state.recordsCheckedOn, verticalsCheckedOn: state.verticalsCheckedOn, issueBindings: state.issueBindings, lists: state.lists ?? [], sequences: state.sequences ?? [], outcomes: state.outcomes ?? [], learnedWeights: state.learnedWeights, sampleLearnedWeights: state.sampleLearnedWeights, recents: state.recents ?? [], enrichmentRequests: state.enrichmentRequests ?? [] };
 }
 export type WorkspaceView = ReturnType<typeof workspaceView>;
 export type Prospect = WorkspaceView['accounts'][number];
@@ -35,6 +36,7 @@ export function decideReview(state: Workspace, reviewId: string, decision: strin
   return {
     ...state,
     reviews: state.reviews.map(item => item.reviewId === reviewId ? { ...item, status: decision as 'approved' | 'rejected' } : item),
+    companies: decision === 'approved' && review.enrichment ? state.companies.map(company => company.companyId === review.targetCompanyId ? mergeEnrichment(company, review.enrichment!) : company) : state.companies,
     signals: decision === 'approved' ? [...state.signals, ...review.signals.map(signal => ({ ...signal, companyId: review.targetCompanyId, isSampleData: signal.isSampleData || review.isSampleData }))] : state.signals,
   };
 }
