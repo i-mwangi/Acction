@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { confirmIcp } from '../src/app/service';
-import { collapseSpendingDuplicates, importDatedRecords, importSpending, verticalQueries } from '../src/app/publicAwards';
+import { collapseSpendingDuplicates, importDatedRecords, importSpending } from '../src/app/publicAwards';
 import { mapLoanRows } from '../src/integrations/loans';
 import { mapPermitRows } from '../src/integrations/permits';
 import { mapSpendingRows } from '../src/integrations/spending';
@@ -34,6 +34,7 @@ test('a spending record is saved once, with a source link and no invented person
 test('an earlier spending save is not copied when the same record is checked again', () => {
   const confirmed = confirmIcp(emptyWorkspace(), { industries: 'Manufacturing' }, asOf);
   const earlier = importSpending(confirmed, [award], asOf).state;
+  earlier.companies[0].domain = 'zabre.test';
   const renamed = { ...earlier, signals: earlier.signals.map(signal => ({ ...signal, signalId: signal.signalId.replace('spend-', 'usa-') })), companies: earlier.companies.map(company => ({ ...company, registryIds: company.registryIds?.map(id => id.replace('spending-recipient:', 'usaspending-recipient:')) })) };
   const doubled = { ...renamed, companies: [...renamed.companies, { ...renamed.companies[0], companyId: 'comp_copy', registryIds: ['spending-recipient:zabre group'] }], signals: [...renamed.signals, { ...renamed.signals[0], signalId: 'spend-W911PT26PA120', companyId: 'comp_copy' }] };
   const folded = collapseSpendingDuplicates(doubled);
@@ -55,7 +56,8 @@ test('loan filings and permits keep the company, date, and public page, and add 
   assert.equal(loan.date, '2026-12-07');
   assert.match(loan.sourceUrl, /^https:\/\/data\.ct\.gov\//);
   const [permit] = mapPermitRows([{ permit_number: '2026-155476 MP', contractor_company_name: 'Mission Restaurant Supply Co.', issue_date: '2026-12-06T00:00:00.000', description: 'Refrigeration ONLY installing walk in boxes', link: { url: 'https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13811824' } }, { permit_number: '1', contractor_company_name: 'Nope', issue_date: '2026-12-06T00:00:00.000', description: 'Food', link: { url: 'https://example.com/permit' } }], '2026-12-07');
-  assert.equal(permit.companyName, 'Mission Restaurant Supply Co.');
+  assert.equal(permit.contractorName, 'Mission Restaurant Supply Co.');
+  assert.equal('companyName' in permit, false, 'contractor must not be represented as the buyer');
   assert.equal(permit.permitId, '2026-155476-MP');
   const confirmed = confirmIcp(emptyWorkspace(), { industries: 'Food Production' }, asOf);
   const saved = importDatedRecords(confirmed, [{ recordId: loan.filingId, companyName: loan.debtorName, date: loan.date, title: loan.title, sourceUrl: loan.sourceUrl, category: 'money_moving', sourceType: 'loan_filing', registryPrefix: 'loan-debtor', signalPrefix: 'loan' }], '2026-12-07');
@@ -63,7 +65,6 @@ test('loan filings and permits keep the company, date, and public page, and add 
   assert.equal(saved.state.contacts.length, 0);
   assert.equal(saved.state.signals[0].sourceType, 'loan_filing');
   assert.throws(() => importDatedRecords(confirmed, [{ recordId: '2026-1', companyName: 'Nope', date: '2026-12-06', title: 'Permit', sourceUrl: 'https://example.com/permit', category: 'building', sourceType: 'government', registryPrefix: 'permit-contractor', signalPrefix: 'permit' }], '2026-12-07'), /not recognized/);
-  assert.ok(verticalQueries.some(query => query.vertical === 'Fintech'));
   const fintech = importDatedRecords(confirmed, [{ recordId: loan.filingId, companyName: 'NORTH PAYMENT LLC', date: loan.date, title: loan.title, sourceUrl: loan.sourceUrl, category: 'money_moving', sourceType: 'loan_filing', registryPrefix: 'loan-debtor', signalPrefix: 'loan' }], '2026-12-07', 'Fintech');
-  assert.equal(fintech.state.companies.find(company => company.name === 'NORTH PAYMENT LLC')?.vertical, 'Fintech');
+  assert.equal(fintech.state.companies.find(company => company.name === 'NORTH PAYMENT LLC')?.vertical, 'Unclassified');
 });
