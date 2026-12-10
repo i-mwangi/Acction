@@ -7,7 +7,7 @@ import { commandPreview } from '../app/commands';
 import { slackDigest } from '../app/workflows';
 import { attribution, proposeWeights } from '../app/workflows';
 import { collapseSpendingDuplicates } from '../app/publicAwards';
-import { importAllVerticals } from '../app/verticalRecords';
+import { applyPublicRecords, fetchPublicRecords, publicRecordsCurrent } from '../app/verticalRecords';
 
 // A top-level localhost page is an explicit standalone preview; hosted Forge never falls back to local data.
 export const isPreview = ['localhost', '127.0.0.1'].includes(location.hostname) && window.self === window.top;
@@ -59,8 +59,9 @@ export async function call<T = unknown>(name: string, payload: Record<string, un
     case 'clearIndex': state = replaceKnowledge(state, [], asOf); break;
     case 'confirmIcp': state = confirmIcp(state, payload, asOf); break;
     case 'watchSpending': {
-      if (state.recordsCheckedOn === asOf && state.spendingCheckedOn === asOf && state.verticalsCheckedOn === asOf) return { workspace: { ...workspaceView(state, asOf), issueKey: 'DEMO-1' } } as T;
-      state = await importAllVerticals(state, asOf, { awards: globalThis.fetch.bind(globalThis), awardsBase: '/spending', loans: globalThis.fetch.bind(globalThis), loansBase: '/loans', permits: globalThis.fetch.bind(globalThis), permitsBase: '/permits' });
+      if (publicRecordsCurrent(state, asOf)) return { workspace: { ...workspaceView(state, asOf), issueKey: 'DEMO-1' } } as T;
+      const batch = await fetchPublicRecords(state, asOf, { awards: globalThis.fetch.bind(globalThis), awardsBase: '/spending', loans: globalThis.fetch.bind(globalThis), loansBase: '/loans', permits: globalThis.fetch.bind(globalThis), permitsBase: '/permits' });
+      state = applyPublicRecords(localRead(), batch);
       localStorage.setItem(localKey, JSON.stringify(state));
       return { workspace: { ...workspaceView(state, asOf), issueKey: 'DEMO-1' } } as T;
     }

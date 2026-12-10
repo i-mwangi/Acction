@@ -60,7 +60,7 @@ export function proposeIcp(text: string): IcpFields {
 }
 export function proposeFromCustomer(company: { industry?: string; vertical: string; employeeCount?: number; technologies?: string[]; pains?: string[] }, titles: string[]): IcpFields {
   const fields = emptyFields();
-  addUnique(fields.industries, [company.industry, company.vertical].filter((value): value is string => !!value));
+  addUnique(fields.industries, [company.industry, company.vertical === 'Unclassified' ? undefined : company.vertical].filter((value): value is string => !!value));
   if (company.employeeCount) addUnique(fields.sizes, [sizeBand(company.employeeCount)]);
   addUnique(fields.technologies, company.technologies ?? []);
   addUnique(fields.roles, titles);
