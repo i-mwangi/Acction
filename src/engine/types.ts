@@ -17,6 +17,13 @@ export interface Company extends Identity {
   vertical: Vertical | 'Unclassified';
   isSampleData: boolean;
   industry?: string;
+  website?: string;
+  linkedinUrl?: string;
+  description?: string;
+  headquarters?: string;
+  country?: string;
+  foundedYear?: number;
+  enrichmentSource?: { provider: string; recordId: string; retrievedAt: string };
   employeeCount?: number;
   technologies?: string[];
   pains?: string[];

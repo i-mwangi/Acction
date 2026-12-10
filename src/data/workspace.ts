@@ -14,8 +14,10 @@ export const samplePages: KnowledgePage[] = [
 export interface Review {
   reviewId: string; incoming: { name: string; domain?: string }; targetCompanyId: string;
   similarity: number; signals: Signal[]; status: 'pending' | 'approved' | 'rejected'; isSampleData: boolean;
+  enrichment?: Company;
 }
 export interface Workspace {
+  discovery?: { connected: boolean; dailyCap: number; lastSearch?: string };
   publicRecordChecks?: { date: string; scope: string; errors: string[] };
   permitCandidates?: import('../integrations/permits').BuildingPermit[];
   reviewedPermitIds?: string[];
