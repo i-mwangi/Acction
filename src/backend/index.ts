@@ -1,3 +1,4 @@
+import { enrichPeople } from './people';
 import Resolver from '@forge/resolver';
 import api, { route } from '@forge/api';
 import { readWorkspace, changeWorkspace } from './repository';
@@ -13,7 +14,7 @@ import { refreshWarmPaths, publishMilestones, verifyGraphConnection } from './gr
 import { requireAppLicense } from './licensing';
 import { connectHubSpot, syncHubSpot, disconnectHubSpot, syncHubSpotIfConnected } from './hubspot';
 import { rememberSpendingWatch, refreshPublicRecords } from './spending';
-import { connectDiscovery, disconnectDiscovery, discoverIfConnected } from './discovery';
+import { connectDiscovery, disconnectDiscovery, discoverIfConnected, updateDiscoveryCap } from './discovery';
 
 const resolver = new Resolver();
 type Request = { payload: Record<string, unknown>; context: { accountId?: string; moduleKey?: string; extension?: { issue?: { key?: string } } } };
@@ -102,6 +103,8 @@ resolver.define('connectHubSpot', async (request: Request) => response(request, 
 resolver.define('syncHubSpot', async (request: Request) => response(request, await syncHubSpot(request.context)));
 resolver.define('disconnectHubSpot', async (request: Request) => response(request, await disconnectHubSpot(request.context)));
 resolver.define('connectDiscovery', async (request: Request) => response(request, await connectDiscovery(request.context, request.payload)));
+resolver.define('updateDiscoveryCap', async (request: Request) => response(request, await updateDiscoveryCap(request.context, request.payload)));
+resolver.define('enrichPeople', async (request: Request) => { const result = await enrichPeople(request.context, request.payload); return { workspace: response(request, result.state), message: result.message }; });
 resolver.define('disconnectDiscovery', async (request: Request) => response(request, await disconnectDiscovery(request.context)));
 resolver.define('runCommand', async (request: Request) => {
   const prompt = request.payload.prompt, icp = request.payload.icp;
