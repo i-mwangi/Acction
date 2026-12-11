@@ -1,3 +1,4 @@
+import { InfoIcon } from './infoIcon';
 import React, { useId, useState } from 'react';
 import type { WorkspaceView } from '../app/service';
 import { verticals } from '../engine/types';
@@ -9,7 +10,7 @@ type View = WorkspaceView & { issueKey: string | null };
 type Props = { data: View; update: (data: View) => void; busy: boolean; act: (name: string, payload?: Record<string, unknown>, message?: string) => Promise<boolean> };
 function Info({ label, children }: { label: string; children: React.ReactNode }) {
   const id = useId(), [hovered, setHovered] = useState(false), [focused, setFocused] = useState(false);
-  return <span className="connection-info" onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}><button type="button" className="connection-info-button" aria-label={`About ${label}`} aria-describedby={hovered || focused ? id : undefined} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} onKeyDown={event => { if (event.key === 'Escape' && (hovered || focused)) { event.preventDefault(); event.stopPropagation(); setHovered(false); setFocused(false); } }}>ⓘ</button>{(hovered || focused) && <span id={id} role="tooltip">{children}</span>}</span>;
+  return <span className="connection-info" onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}><button type="button" className="connection-info-button" aria-label={`About ${label}`} aria-describedby={hovered || focused ? id : undefined} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} onKeyDown={event => { if (event.key === 'Escape' && (hovered || focused)) { event.preventDefault(); event.stopPropagation(); setHovered(false); setFocused(false); } }}><InfoIcon/></button>{(hovered || focused) && <span id={id} role="tooltip">{children}</span>}</span>;
 }
 function Row({ label, help, children, detail }: { label: string; help?: string; children: React.ReactNode; detail?: React.ReactNode }) {
   return <div className="connection-row"><div className="connection-label"><span className="connection-row-name">{label === 'Slack' && <IntegrationLogo name="Slack"/>}{label === 'Granola' && <IntegrationLogo name="Granola"/>}{label}</span>{help && <Info label={label}>{help}</Info>}{detail && <small>{detail}</small>}</div><div className="connection-control">{children}</div></div>;
