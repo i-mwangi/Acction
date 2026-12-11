@@ -23,7 +23,7 @@ const text = (value: unknown) => { if (typeof value !== 'string' || !value.trim(
 const read = (request: Request) => readWorkspace(request.context);
 const mutate = async (request: Request, change: (state: Workspace) => Workspace) => response(request, await changeWorkspace(request.context, change));
 function response(request: Request, state: Workspace) {
-  return { ...workspaceView(state, today()), issueKey: request.context.extension?.issue?.key ?? null };
+  return { ...workspaceView(state, today(), request.payload.sampleView === true), issueKey: request.context.extension?.issue?.key ?? null };
 }
 resolver.define('getWorkspace', async (request: Request) => {
   const state = await read(request);
@@ -44,7 +44,7 @@ resolver.define('bindIssue', async (request: Request) => {
 });
 resolver.define('draftOutreach', async (request: Request) => {
   const state = await read(request);
-  const prospect = workspaceView(state, today()).accounts.find(account => account.companyId === request.payload.companyId);
+  const prospect = workspaceView(state, today(), request.payload.sampleView === true).accounts.find(account => account.companyId === request.payload.companyId);
   if (!prospect) throw new Error('Unknown company');
   return draftOutreach(prospect);
 });
@@ -109,6 +109,11 @@ resolver.define('disconnectDiscovery', async (request: Request) => response(requ
 resolver.define('runCommand', async (request: Request) => {
   const prompt = request.payload.prompt, icp = request.payload.icp;
   if (typeof prompt !== 'string' || typeof icp !== 'string') throw new Error('Prompt and ICP are required');
+  if (request.payload.sampleView === true) {
+    const state = await read(request);
+    const result = commandPreview({ ...state, companies: state.companies.filter(company => company.isSampleData) }, prompt, icp, today());
+    return { intent: result.intent, requested: result.requested, answer: 'Sample Data · ' + result.answer, companyIds: result.companyIds, workspace: response(request, await changeWorkspace(request.context, current => ({ ...current, recents: result.state.recents }))) };
+  }
   let syncWarning = '';
   if (/find|leads|prospects|accounts/i.test(prompt)) {
     try { await syncHubSpotIfConnected(request.context); }
