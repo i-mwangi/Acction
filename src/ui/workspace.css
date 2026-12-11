@@ -314,3 +314,4 @@ button:has(>.ui-icon),a:has(>.ui-icon){align-items:center;justify-content:center
 .leads-mode .leads-help>summary{display:block;padding:0;margin:0;line-height:16px;min-height:16px}.leads-mode .leads-help-content{top:24px}
 .leads-mode .leads-help{height:16px;display:block;flex:none}.leads-mode .leads-help>summary{position:relative;z-index:16;height:16px}.leads-mode .leads-help-content{top:24px}
 .leads-mode details.leads-help{padding:0;margin:0;border:0;border-radius:0;background:transparent}.leads-mode details.leads-help>summary{padding:0;margin:0;border:0;background:transparent;font-weight:400;color:#919999}
+.company-table-avatar img{width:24px;height:24px;object-fit:contain;border-radius:50%;display:block}
