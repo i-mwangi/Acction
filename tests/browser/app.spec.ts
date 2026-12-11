@@ -8,6 +8,7 @@ test.beforeEach(async ({ page }) => {
   await page.getByRole('button', { name: /Try a sample/ }).click();
   await page.getByRole('button', { name: /^(Leads|Prospects)$/ }).click();
   await expect(page.getByRole('button', { name: 'Gorvelby Frozen Foods LLC' })).toBeVisible();
+  await page.getByRole('button', { name: 'Add column', exact: true }).click();
 });
 test('live signal promotes account, persists reload, and opens an evidence-cited draft', async ({ page }) => {
   const errors: string[] = [];
@@ -74,7 +75,7 @@ test('index changes recalculate context dimensions; calculator is interactive an
 });
 test('small viewport keeps the page usable with a horizontally scrollable queue', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(page.getByRole('heading', { name: /Leads 9 prospects/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Leads 9 leads/ })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.screenshot({ path: 'test-results/mobile-command-center.png', fullPage: true });
 });
@@ -88,6 +89,7 @@ test('Home command uses selected ICP and retains a recent conversation after rel
   await expect(page.getByRole('region', { name: 'Lead search results' })).toContainText('no additional accounts invented');
   await expect(page.getByRole('button', { name: 'Copperlane Payments', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Sorrelwick Cold Storage LLC', exact: true })).toHaveCount(0);
+  await page.getByText('Search results', { exact: true }).click();
   await page.getByRole('button', { name: 'Show all leads', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Sorrelwick Cold Storage LLC', exact: true })).toBeVisible();
   await page.screenshot({ path: 'test-results/home.png', fullPage: true });
@@ -118,7 +120,7 @@ test('legacy recent lead searches open stored leads without rerunning a search o
   await page.getByRole('button', { name: 'Home', exact: true }).click();
   await expect(page.locator('.command-answer')).toHaveCount(0);
   await page.locator('.recent-list').getByRole('button', { name: 'Find me 12 leads from earlier', exact: true }).click();
-  await expect(page.getByRole('heading', { name: /Leads 9 prospects/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Leads 9 leads/ })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Sorrelwick Cold Storage LLC', exact: true })).toBeVisible();
   await expect(page.getByRole('status')).toContainText('without running a new search');
   await expect(page.getByText('Rovo opened separately', { exact: true })).toHaveCount(0);
