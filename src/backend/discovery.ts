@@ -59,3 +59,14 @@ export async function discoverIfConnected(context: UserContext, prompt: string, 
     return obsolete ? 'ICP or connection changed during discovery; obsolete results were discarded. ' : `PDL returned ${companies.length} company profiles (request capped at ${limit}); matching profiles were combined with your stored and HubSpot companies. Ambiguous identities await review. `;
   } finally { if (await kvs.get(lock) === lease) await kvs.delete(lock); }
 }
+export async function updateDiscoveryCap(context: UserContext, payload: Record<string,unknown>) {
+  const cap=payload.dailyCap;
+  if (!Number.isInteger(cap) || Number(cap)<1 || Number(cap)>100 || payload.confirmed!==true) throw new Error('Confirm a daily record cap between 1 and 100.');
+  const state=await readWorkspace(context);if(!state.discovery?.connected)throw new Error('Connect PDL first.');
+  const prefix=owner(context),lock=`${prefix}:search-lock`,lease=crypto.randomUUID();
+  try{await kvs.set(lock,lease,{keyPolicy:'FAIL_IF_EXISTS',ttl:{value:1,unit:'MINUTES'}});}catch{throw new Error('A PDL operation is running. Retry shortly.');}
+  try{const credential=await kvs.getSecret<{token:string;dailyCap:number}>(`${prefix}:credential`);if(!credential)throw new Error('Reconnect PDL.');
+    await kvs.setSecret(`${prefix}:credential`,{...credential,dailyCap:Number(cap)});
+    return await changeWorkspace(context,current=>({...current,discovery:current.discovery?{...current.discovery,dailyCap:Number(cap)}:undefined}));
+  }finally{if(await kvs.get(lock)===lease)await kvs.delete(lock);}
+}
