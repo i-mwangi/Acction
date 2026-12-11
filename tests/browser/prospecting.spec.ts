@@ -26,6 +26,7 @@ test('notes become a confirmed ICP, then two records qualify the account', async
   await page.getByRole('textbox', { name: 'Job title' }).fill('Plant Manager');
   await page.getByRole('textbox', { name: 'Work email' }).fill('pat@real-foods.com');
   await page.getByRole('dialog').getByRole('button', { name: 'Add lead' }).click();
+  await page.getByText('Search results', { exact: true }).click();
   await page.getByRole('button', { name: 'Show all leads' }).click();
   await page.getByRole('button', { name: 'Real Foods' }).click();
   await page.getByLabel('Evidence type').selectOption('permit');
