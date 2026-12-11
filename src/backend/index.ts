@@ -113,7 +113,10 @@ resolver.define('runCommand', async (request: Request) => {
     try { syncWarning += await discoverIfConnected(request.context, prompt, icp); }
     catch (error) { syncWarning += `${error instanceof Error ? error.message : 'Worldwide discovery was unavailable.'} Showing stored results. `; }
   }
-  const state = await changeWorkspace(request.context, state => commandPreview(state, prompt, icp, today()).state);
+  const state = await changeWorkspace(request.context, state => {
+    const result = commandPreview(state, prompt, icp, today());
+    return { ...result.state, recents: result.state.recents.map((recent, index) => index === 0 ? { ...recent, answer: syncWarning + result.answer } : recent) };
+  });
   const result = commandPreview(state, prompt, icp, today());
   return { intent: result.intent, requested: result.requested, answer: syncWarning + result.answer, companyIds: result.companyIds, workspace: response(request, state) };
 });
