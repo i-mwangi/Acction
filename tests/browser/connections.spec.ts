@@ -45,3 +45,16 @@ test('saved connections retain their status and display checked read-only switch
   await expect(dialog).toContainText('Secret saved');
   await expect(dialog.getByRole('switch', { name: 'Use HubSpot', exact: true })).toHaveAttribute('aria-checked', 'true');
 });
+
+test('settings sidebar search and hidden-scrollbar content stay usable',async({page})=>{
+ await page.setViewportSize({width:1920,height:1080});await page.goto('/');await page.getByRole('button',{name:'Connections and setup',exact:true}).click();
+ const dialog=page.getByRole('dialog'),content=page.getByRole('region',{name:'Connection settings',exact:true});
+ await expect(dialog).toHaveCSS('border-radius','28px');await expect(dialog).toHaveCSS('overflow','hidden');await expect(content).toHaveCSS('scrollbar-width','none');
+ expect(await content.evaluate(el=>el.scrollHeight>el.clientHeight)).toBe(true);await content.press('End');await expect.poll(()=>content.evaluate(el=>el.scrollTop)).toBeGreaterThan(0);await content.press('Home');
+ const nav=page.getByRole('navigation',{name:'Connection settings sections',exact:true});await nav.getByRole('button',{name:'Workspace integrations',exact:true}).click();
+ await expect(page.locator('.connections-page-title')).toHaveText('Workspace integrations');await expect(dialog.getByRole('heading',{name:'People Data Labs',exact:true})).toHaveCount(0);
+ await page.getByRole('textbox',{name:'Search connection settings'}).fill('Slack');await expect(dialog.getByText('Slack',{exact:true})).toBeVisible();await expect(dialog.getByText('Granola',{exact:true})).toHaveCount(0);
+ await page.getByRole('textbox',{name:'Search connection settings'}).fill('no-such-setting');await expect(dialog.getByRole('status')).toContainText('No settings match');
+ await nav.getByRole('button',{name:'API keys',exact:true}).click();await expect(page.getByRole('textbox',{name:'Search connection settings'})).toHaveValue('');await expect(dialog.getByRole('heading',{name:'People Data Labs',exact:true})).toBeVisible();
+ await page.setViewportSize({width:390,height:844});expect(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);await expect(content).toHaveCSS('scrollbar-width','none');await page.getByRole('button',{name:'Close dialog',exact:true}).click();await expect(dialog).not.toBeVisible();
+});
