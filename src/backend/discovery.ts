@@ -15,7 +15,7 @@ export async function connectDiscovery(context: UserContext, payload: Record<str
   // No-match query checks Company Search access without intentionally retrieving a billable record.
   await readPdl(token, { term: { website: 'acction-connection-check.invalid' } }, 1, fetch);
   await kvs.setSecret(`${owner(context)}:credential`, { token, dailyCap });
-  return changeWorkspace(context, state => ({ ...state, discovery: { connected: true, dailyCap: Number(dailyCap) } }));
+  return changeWorkspace(context, state => ({ ...state, discovery: { connected: true, enabled: true, dailyCap: Number(dailyCap) } }));
 }
 export async function disconnectDiscovery(context: UserContext) {
   await kvs.deleteSecret(`${owner(context)}:credential`);
@@ -26,6 +26,7 @@ export async function discoverIfConnected(context: UserContext, prompt: string, 
   const command = commandPreview(state, prompt, icp, asOf);
   if (command.intent !== 'discover' || !state.knowledge.rules.length) return '';
   if (!state.discovery?.connected) return 'Worldwide discovery is not connected. Showing stored results. ';
+  if (state.discovery.enabled === false) return 'Worldwide discovery is paused. Showing stored results. ';
   const selection = selectedIcp(prompt, icp);
   const filters = discoveryFilters(state, selection);
   const matched = state.companies.filter(company => !company.isSampleData && matchesDiscovery(company, filters));
@@ -51,7 +52,7 @@ export async function discoverIfConnected(context: UserContext, prompt: string, 
     }
     let obsolete = false;
     await changeWorkspace(context, current => {
-      if (!current.discovery?.connected || !current.knowledge.rules.length || JSON.stringify(discoveryFilters(current, selection)) !== JSON.stringify(filters)) { obsolete = true; return current; }
+      if (!current.discovery?.connected || current.discovery.enabled === false || !current.knowledge.rules.length || JSON.stringify(discoveryFilters(current, selection)) !== JSON.stringify(filters)) { obsolete = true; return current; }
       const next = importDiscoveredCompanies(current, companies, filters, asOf);
       return { ...next, discovery: { ...current.discovery, lastSearch: asOf } };
     });
