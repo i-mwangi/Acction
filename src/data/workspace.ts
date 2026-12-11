@@ -17,11 +17,11 @@ export interface Review {
   enrichment?: Company;
 }
 export interface Workspace {
-  discovery?: { connected: boolean; dailyCap: number; lastSearch?: string };
+  discovery?: { connected: boolean; enabled?: boolean; dailyCap: number; lastSearch?: string };
   publicRecordChecks?: { date: string; scope: string; errors: string[] };
   permitCandidates?: import('../integrations/permits').BuildingPermit[];
   reviewedPermitIds?: string[];
-  hubspot?: { connected: boolean; portalId: string; lastSync?: string; importedCompanies?: number; importedContacts?: number; hasMore?: boolean };
+  hubspot?: { connected: boolean; enabled?: boolean; portalId: string; lastSync?: string; importedCompanies?: number; importedContacts?: number; hasMore?: boolean };
   companies: Company[]; signals: Signal[]; contacts: Contact[]; reviews: Review[];
   knowledge: ReturnType<typeof indexKnowledge>; issueBindings: Record<string, string>;
   spendingCheckedOn?: string;

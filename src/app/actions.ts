@@ -3,6 +3,15 @@ import { addEvidence, addLead, addToList, applyLearning, createSequence, recordO
 import { importCsv } from './csv';
 export function workflowMutation(state: Workspace, action: string, payload: Record<string, unknown>, asOf: string): Workspace {
   switch (action) {
+    case 'setConnectionEnabled': {
+      if (typeof payload.enabled !== 'boolean' || !['hubspot', 'discovery'].includes(String(payload.connection))) throw new Error('Choose a connection and enabled state');
+      if (payload.connection === 'hubspot') {
+        if (!state.hubspot?.connected) throw new Error('Connect HubSpot first');
+        return { ...state, hubspot: { ...state.hubspot, enabled: payload.enabled } };
+      }
+      if (!state.discovery?.connected) throw new Error('Connect People Data Labs first');
+      return { ...state, discovery: { ...state.discovery, enabled: payload.enabled } };
+    }
     case 'addToList': return addToList(state, payload.companyIds, payload.name);
     case 'createSequence': return createSequence(state, payload.companyIds, payload.name);
     case 'updateSequence': return updateSequence(state, payload.id, payload);
@@ -20,4 +29,4 @@ export function workflowMutation(state: Workspace, action: string, payload: Reco
     default: throw new Error('Unknown workflow action');
   }
 }
-export const workflowActions = ['addToList', 'createSequence', 'updateSequence', 'sequenceEvent', 'recordOutcome', 'applyLearning', 'addLead', 'addEvidence', 'resolvePermit', 'importCsv', 'queueEnrichment'];
+export const workflowActions = ['setConnectionEnabled', 'addToList', 'createSequence', 'updateSequence', 'sequenceEvent', 'recordOutcome', 'applyLearning', 'addLead', 'addEvidence', 'resolvePermit', 'importCsv', 'queueEnrichment'];
