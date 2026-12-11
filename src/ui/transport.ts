@@ -35,7 +35,7 @@ export async function call<T = unknown>(name: string, payload: Record<string, un
   if (workflowActions.includes(name)) {
     state = workflowMutation(state, name, payload, asOf);
     localStorage.setItem(localKey, JSON.stringify(state));
-    return { ...workspaceView(state, asOf), issueKey: 'DEMO-1' } as T;
+    return { ...workspaceView(state, asOf, payload.sampleView === true), issueKey: 'DEMO-1' } as T;
   }
   switch (name) {
     case 'connectHubSpot':
@@ -47,6 +47,7 @@ export async function call<T = unknown>(name: string, payload: Record<string, un
     case 'disconnectDiscovery': throw new Error('Connect People Data Labs in the installed Forge app. API keys are never stored in this preview.');
     case 'getWorkspace': break;
     case 'runCommand': {
+      if (payload.sampleView === true) { const result = commandPreview({ ...state, companies: state.companies.filter(c => c.isSampleData) }, String(payload.prompt), String(payload.icp), asOf); state = { ...state, recents: result.state.recents }; localStorage.setItem(localKey, JSON.stringify(state)); return { ...result, state: undefined, answer: 'Sample Data · ' + result.answer, workspace: { ...workspaceView(state, asOf, true), issueKey: 'DEMO-1' } } as T; }
       const result = commandPreview(state, String(payload.prompt), String(payload.icp), asOf);
       localStorage.setItem(localKey, JSON.stringify(result.state));
       return { ...result, workspace: { ...workspaceView(result.state, asOf), issueKey: 'DEMO-1' }, state: undefined } as T;
@@ -63,24 +64,24 @@ export async function call<T = unknown>(name: string, payload: Record<string, un
     case 'clearIndex': state = replaceKnowledge(state, [], asOf); break;
     case 'confirmIcp': state = confirmIcp(state, payload, asOf); break;
     case 'watchSpending': {
-      if (publicRecordsCurrent(state, asOf)) return { workspace: { ...workspaceView(state, asOf), issueKey: 'DEMO-1' } } as T;
+      if (publicRecordsCurrent(state, asOf)) return { workspace: { ...workspaceView(state, asOf, payload.sampleView === true), issueKey: 'DEMO-1' } } as T;
       const batch = await fetchPublicRecords(state, asOf, { awards: globalThis.fetch.bind(globalThis), awardsBase: '/spending', loans: globalThis.fetch.bind(globalThis), loansBase: '/loans', permits: globalThis.fetch.bind(globalThis), permitsBase: '/permits' });
       state = applyPublicRecords(localRead(), batch);
       localStorage.setItem(localKey, JSON.stringify(state));
-      return { workspace: { ...workspaceView(state, asOf), issueKey: 'DEMO-1' } } as T;
+      return { workspace: { ...workspaceView(state, asOf, payload.sampleView === true), issueKey: 'DEMO-1' } } as T;
     }
     case 'listPages': return { pages: samplePages.map(page => ({ id: page.id, title: page.title })), hasMore: false, nextCursor: null } as T;
     case 'indexPages': throw new Error('Live Confluence indexing requires the installed Forge app. Use the labeled sample index in this preview.');
     case 'bindIssue': state = { ...state, issueBindings: { ...state.issueBindings, 'DEMO-1': String(payload.companyId) } }; break;
     case 'draftOutreach': {
-      const prospect = workspaceView(state, asOf).accounts.find(account => account.companyId === payload.companyId);
+      const prospect = workspaceView(state, asOf, payload.sampleView === true).accounts.find(account => account.companyId === payload.companyId);
       if (!prospect) throw new Error('Unknown company');
       return draftOutreach(prospect) as T;
     }
     default: throw new Error('Unknown action');
   }
   if (name !== 'getWorkspace') localStorage.setItem(localKey, JSON.stringify(state));
-  return { ...workspaceView(state, asOf), issueKey: 'DEMO-1' } as T;
+  return { ...workspaceView(state, asOf, payload.sampleView === true), issueKey: 'DEMO-1' } as T;
 }
 export async function openSignalAnalyst(prompt: string) {
   if (isPreview) return false;
