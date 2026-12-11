@@ -3,6 +3,7 @@ import type { WorkspaceView } from '../app/service';
 import { verticals } from '../engine/types';
 import { call, isPreview } from './transport';
 import './connections.css';
+import { IntegrationLogo } from './integrationLogo';
 
 type View = WorkspaceView & { issueKey: string | null };
 type Props = { data: View; update: (data: View) => void; busy: boolean; act: (name: string, payload?: Record<string, unknown>, message?: string) => Promise<boolean> };
@@ -11,7 +12,7 @@ function Info({ label, children }: { label: string; children: React.ReactNode })
   return <span className="connection-info" onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}><button type="button" className="connection-info-button" aria-label={`About ${label}`} aria-describedby={hovered || focused ? id : undefined} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} onKeyDown={event => { if (event.key === 'Escape' && (hovered || focused)) { event.preventDefault(); event.stopPropagation(); setHovered(false); setFocused(false); } }}>ⓘ</button>{(hovered || focused) && <span id={id} role="tooltip">{children}</span>}</span>;
 }
 function Row({ label, help, children, detail }: { label: string; help?: string; children: React.ReactNode; detail?: React.ReactNode }) {
-  return <div className="connection-row"><div className="connection-label"><span>{label}</span>{help && <Info label={label}>{help}</Info>}{detail && <small>{detail}</small>}</div><div className="connection-control">{children}</div></div>;
+  return <div className="connection-row"><div className="connection-label"><span className="connection-row-name">{label === 'Slack' && <IntegrationLogo name="Slack"/>}{label === 'Granola' && <IntegrationLogo name="Granola"/>}{label}</span>{help && <Info label={label}>{help}</Info>}{detail && <small>{detail}</small>}</div><div className="connection-control">{children}</div></div>;
 }
 function Switch({ label, checked, disabled, onChange }: { label: string; checked: boolean; disabled?: boolean; onChange: (enabled: boolean) => void }) {
   return <button type="button" className="connection-switch" role="switch" aria-label={label} aria-checked={checked} disabled={disabled} onClick={() => onChange(!checked)}><span/></button>;
@@ -55,7 +56,7 @@ function HubSpot({ data, update }: Pick<Props, 'data' | 'update'>) {
     catch (error) { setFailed(true); setMessage(error instanceof Error ? error.message : String(error)); }
     finally { setWorking(false); }
   };
-  return <section aria-label="HubSpot CRM" className="connection-provider"><div className="connection-provider-heading"><h3>HubSpot CRM</h3><Info label="HubSpot CRM">Read companies and explicitly associated contacts into your private workspace. No CRM data is changed, and CRM records do not count as buying signals.</Info></div><form onSubmit={event => { event.preventDefault(); void request('connectHubSpot', { token, portalId, vertical }); }}><div className="connection-settings-card">
+  return <section aria-label="HubSpot CRM" className="connection-provider"><div className="connection-provider-heading"><h3><IntegrationLogo name="HubSpot"/>HubSpot CRM</h3><Info label="HubSpot CRM">Read companies and explicitly associated contacts into your private workspace. No CRM data is changed, and CRM records do not count as buying signals.</Info></div><form onSubmit={event => { event.preventDefault(); void request('connectHubSpot', { token, portalId, vertical }); }}><div className="connection-settings-card">
     <Row label="Service key" help="Requires Companies and Contacts read scopes. The key stays in Forge's encrypted secret store and is never returned to this browser.">{isPreview ? <span className="connection-status">Installed app required</span> : <Credential label="HubSpot service key" saved={!!connection?.connected} value={token} onChange={setToken}/>}</Row>
     <Row label="Use HubSpot" help="Pause automatic CRM refreshes without deleting your key or imported companies." detail={connection?.connected ? 'Secret saved' : 'Not connected'}><Switch label="Use HubSpot" checked={!!connection?.connected && connection.enabled !== false} disabled={isPreview || working || !connection?.connected} onChange={enabled => request('setConnectionEnabled', { connection: 'hubspot', enabled })}/></Row>
     <Row label="Account ID" help="Copy the numeric account ID from your HubSpot URL. This import label is supplied by you and is not independently verified by the API.">{connection?.connected ? <span className="connection-value">{connection.portalId}</span> : <input aria-label="HubSpot account ID" required inputMode="numeric" pattern="[0-9]{1,20}" disabled={isPreview || working} value={portalId} onChange={event => setPortalId(event.target.value)}/>}</Row>
