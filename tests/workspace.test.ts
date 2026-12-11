@@ -108,3 +108,10 @@ test('real public records hide the fictional sample companies', () => {
   assert.equal(accounts[0].name, 'RAP CONTRACTING INC');
   assert.equal(accounts[0].isSampleData, false);
 });
+test('explicit sample view works alongside saved real leads without replacing them', () => {
+  const loaded = loadSamples(emptyWorkspace(), asOf);
+  const mixed = { ...loaded, companies: [...loaded.companies, { companyId: 'saved-real', name: 'Saved Real Company', vertical: 'Manufacturing' as const, isSampleData: false }] };
+  assert.ok(workspaceView(mixed, asOf, true).accounts.every(account => account.isSampleData));
+  assert.equal(workspaceView(mixed, asOf, false).accounts[0].name, 'Saved Real Company');
+  assert.equal(mixed.companies.find(company => company.companyId === 'saved-real')?.isSampleData, false);
+});
