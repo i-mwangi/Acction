@@ -1,5 +1,5 @@
 import { InfoIcon } from './infoIcon';
-import React, { useId, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import type { WorkspaceView } from '../app/service';
 import { verticals } from '../engine/types';
 import { call, isPreview } from './transport';
@@ -21,16 +21,35 @@ function Switch({ label, checked, disabled, onChange }: { label: string; checked
 function Credential({ label, saved, value, onChange }: { label: string; saved: boolean; value: string; onChange: (value: string) => void }) {
   return <input aria-label={label} type="password" autoComplete="off" disabled={saved} placeholder={saved ? 'Secret saved' : 'Enter API key'} value={saved ? '' : value} required={!saved} maxLength={2000} onChange={event => onChange(event.target.value)}/>;
 }
-export function Connections({ data, update, busy, act }: Props) {
-  return <div className="connections-settings"><h3 className="settings-group-title">API keys</h3><Pdl data={data} update={update}/><HubSpot data={data} update={update}/><h3 className="settings-group-title">Workspace integrations</h3><div className="connection-settings-card">
-    <Row label="Confluence Playbook" help="Select pages you can read in Knowledge Base. Only extracted rules and source metadata are retained; page bodies are discarded."><span className="connection-status">{data.knowledge.pages.length} selected pages</span></Row>
-    <Row label="Rovo Signal Analyst" help="Open the analyst from Home or a buyer profile. Rovo must be enabled on your Atlassian site."><span className="connection-status">{isPreview ? 'Installed app required' : 'Available with Rovo'}</span></Row>
-    <Row label="Teamwork Graph" help="An administrator must enable the graph connector and scopes. Document contributors are potential context holders, not verified buyer relationships."><span className="connection-status">Admin connector required</span></Row>
-    <Row label="Slack" help="The daily buying-signals payload can be previewed in Tasks. No Slack messages are sent."><span className="connection-status">Preview only</span></Row>
-    <Row label="Granola" help="Meeting-note access has not been configured."><span className="connection-status">Not connected</span></Row>
-    <Row label="Contact enrichment" help="A company search does not supply verified people, emails or phone numbers. Select 1–5 real companies in Leads and choose Enrich to search PDL for confirmed ICP buyer roles. Person Search access is checked when requested; returned details remain unverified."><span className="connection-status">{isPreview ? "Installed app required" : data.discovery?.connected ? "PDL key saved · plan access required" : "Connect PDL"}</span></Row>
-  </div>{!isPreview && <div className="connection-settings-card"><Row label="Verify graph connection" help="Writes and reads back one private, explicitly labeled Sample Data verification milestone. No prospect evidence is published."><button type="button" disabled={busy} onClick={() => act('verifyGraphConnection', { confirmed: true }, 'Graph verification milestone accepted and read back successfully.')}>Run check</button></Row></div>}</div>;
+function SettingsIcon({ kind }: { kind: string }) {
+  return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{kind === 'keys' ? <><circle cx="8" cy="9" r="4"/><path d="m11 12 9 9m-3-3 3-3m-6 0 3-3"/></> : kind === 'workspace' ? <><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></> : kind === 'graph' ? <><circle cx="5" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8 10 7-4M8 14l7 4"/></> : <><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></>}</svg>;
 }
+export function Connections({ data, update, busy, act }: Props) {
+  const [section,setSection] = useState('all'), [query,setQuery] = useState('');
+  const content = useRef<HTMLDivElement>(null);
+  useEffect(() => { content.current?.scrollTo({ top:0 }); }, [section,query]);
+  const matches = (text:string) => query.toLowerCase().trim().split(/\s+/).every(term => text.toLowerCase().includes(term));
+  const keys = section === 'all' || section === 'keys', workspace = section === 'all' || section === 'workspace', graph = section === 'all' || section === 'graph';
+  const integrations = [
+    {label:'Confluence Playbook',help:'Select pages you can read in Knowledge Base. Only extracted rules and source metadata are retained; page bodies are discarded.',value:`${data.knowledge.pages.length} selected pages`},
+    {label:'Rovo Signal Analyst',help:'Open the analyst from Home or a buyer profile. Rovo must be enabled on your Atlassian site.',value:isPreview?'Installed app required':'Available with Rovo'},
+    {label:'Teamwork Graph',help:'An administrator must enable the graph connector and scopes. Document contributors are potential context holders, not verified buyer relationships.',value:'Admin connector required'},
+    {label:'Slack',help:'The daily buying-signals payload can be previewed in Tasks. No Slack messages are sent.',value:'Preview only'},
+    {label:'Granola',help:'Meeting-note access has not been configured.',value:'Not connected'},
+    {label:'Contact enrichment',help:'Select 1–5 real companies in Leads and choose Enrich to search PDL for confirmed ICP buyer roles. Person Search access is checked when requested; returned details remain unverified.',value:isPreview?'Installed app required':data.discovery?.connected?'PDL key saved · plan access required':'Connect PDL'},
+  ].filter(item => matches(`${item.label} ${item.help}`));
+  const showPdl = keys && matches('People Data Labs PDL worldwide company discovery API keys daily record cap');
+  const showHubspot = keys && matches('HubSpot CRM companies contacts service API key account sync');
+  const showGraph = graph && matches('Teamwork Graph verify connection connectivity check');
+  const heading = section === 'keys' ? 'API keys' : section === 'workspace' ? 'Workspace integrations' : section === 'graph' ? 'Teamwork Graph' : 'Connections';
+  return <div className="connections-shell"><aside className="connections-sidebar"><label className="connections-search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input aria-label="Search connection settings" placeholder="Search settings" value={query} onChange={event=>setQuery(event.target.value)}/></label><nav aria-label="Connection settings sections">{[['all','All connections'],['keys','API keys'],['workspace','Workspace integrations'],['graph','Teamwork Graph']].map(([key,label])=><button type="button" key={key} aria-current={section===key?'page':undefined} onClick={()=>{setSection(key);setQuery('');}}><SettingsIcon kind={key}/>{label}</button>)}</nav></aside><div className="connections-content" ref={content} role="region" aria-label="Connection settings" tabIndex={0}><h2 className="connections-page-title">{heading}</h2><div className="connections-settings">
+    {(showPdl || showHubspot) && <>{section === "all" && <h3 className="settings-group-title">API keys</h3>}{showPdl && <Pdl data={data} update={update}/>}{showHubspot && <HubSpot data={data} update={update}/>}</>}
+    {workspace && integrations.length>0 && <>{section === "all" && <h3 className="settings-group-title">Workspace integrations</h3>}<div className="connection-settings-card">{integrations.map(item=><Row key={item.label} label={item.label} help={item.help}><span className="connection-status">{item.value}</span></Row>)}</div></>}
+    {showGraph && <><h3 className="settings-group-title">Connection verification</h3><div className="connection-settings-card"><Row label="Verify graph connection" help="Writes and reads back one private, explicitly labeled Sample Data verification milestone. No prospect evidence is published.">{isPreview ? <span className="connection-status">Installed app required</span> : <button type="button" disabled={busy} onClick={()=>act('verifyGraphConnection',{confirmed:true},'Graph verification milestone accepted and read back successfully.')}>Run check</button>}</Row></div></>}
+    {!showPdl && !showHubspot && !(workspace && integrations.length) && !showGraph && <p role="status" className="connections-no-results">No settings match “{query}”.</p>}
+  </div></div></div>;
+}
+
 function Pdl({ data, update }: Pick<Props, 'data' | 'update'>) {
   const connection = data.discovery;
   const [token, setToken] = useState(''), [cap, setCap] = useState(connection?.dailyCap ?? 25), [confirmed, setConfirmed] = useState(false), [working, setWorking] = useState(false), [message, setMessage] = useState(''), [failed, setFailed] = useState(false);
