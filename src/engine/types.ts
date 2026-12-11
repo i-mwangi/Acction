@@ -52,6 +52,7 @@ export interface Contact {
   phone?: string;
   phoneVerified?: boolean;
   linkedin?: string;
+  enrichmentSource?: { provider: string; recordId: string; retrievedAt: string };
   enrichmentStatus?: 'Not connected' | 'Reviewed';
   warmPaths?: { connectorName: string; relationship: string; strength: 'Direct' | 'Shared project'; isSampleData: boolean; source?: 'Teamwork Graph'; accountId?: string; evidenceAri?: string }[];
 }
