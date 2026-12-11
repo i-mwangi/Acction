@@ -1,0 +1,36 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { buyerRoles,personQuery,personContact,readPdlPerson,applyPerson } from '../src/app/people';
+import { emptyWorkspace } from '../src/data/workspace';
+import type { Company } from '../src/engine/types';
+const company:Company={companyId:'company-1',name:'Food Works',vertical:'Manufacturing',isSampleData:false,domain:'foodworks.com'};
+const roles=['plant manager'];
+const record={id:'buyer1',full_name:'Alex Buyer',job_title:'Senior Plant Manager',job_company_website:'foodworks.com',linkedin_url:'linkedin.com/in/alex-buyer',work_email:'alex@foodworks.com',mobile_phone:'+12025550123'};
+test('person query requires a hard employer anchor and real confirmed roles',()=>{
+ assert.throws(()=>personQuery({...company,domain:undefined},roles),/domain/);
+ assert.throws(()=>personQuery({...company,isSampleData:true},roles),/Sample/);
+ assert.throws(()=>buyerRoles(emptyWorkspace()),/buyer roles/);
+ assert.deepEqual((personQuery(company,roles).bool.must[0] as any).bool.should,[{term:{job_company_website:'foodworks.com'}}]);
+ const anchored={...company,enrichmentSource:{provider:'People Data Labs',recordId:'pdl-id',retrievedAt:'2026-12-11'}};
+ assert.equal((personQuery(anchored,roles).bool.must[0] as any).bool.should.length,2);
+});
+test('person mapping rejects wrong employers and roles, maps only returned business fields',()=>{
+ assert.equal(personContact({...record,job_company_website:'other.com'},company,roles,'2026-12-11'),undefined);
+ assert.equal(personContact({...record,job_title:'Accountant'},company,roles,'2026-12-11'),undefined);
+ const contact=personContact(record,company,roles,'2026-12-11')!;
+ assert.equal(contact.email,'alex@foodworks.com');assert.equal(contact.phone,'+12025550123');assert.equal(contact.linkedin,'https://linkedin.com/in/alex-buyer');assert.equal(contact.emailVerified,false);assert.equal(contact.phoneVerified,false);
+ const partial=personContact({...record,work_email:null,mobile_phone:null,linkedin_url:'javascript:alert(1)',personal_emails:['private@example.com']},company,roles,'2026-12-11')!;
+ assert.equal(partial.email,'');assert.equal(partial.phone,undefined);assert.equal(partial.linkedin,undefined);
+});
+test('person reader uses fixed authenticated endpoint and bounded result size; rejects malformed results and plan errors',async()=>{
+ const contact=await readPdlPerson('test-key',company,roles,'2026-12-11',async(url,init)=>{const parsed=new URL(url);assert.equal(parsed.origin+parsed.pathname,'https://api.peopledatalabs.com/v5/person/search');assert.equal(parsed.searchParams.get('size'),'1');assert.ok(JSON.parse(parsed.searchParams.get('query')!).query);assert.equal(init.headers['X-Api-Key'],'test-key');return {ok:true,status:200,json:async()=>({data:[record]})};});assert.equal(contact?.name,'Alex Buyer');
+ await assert.rejects(readPdlPerson('test-key',company,roles,'2026-12-11',async()=>({ok:false,status:403,json:async()=>({})})),/Person Search/);
+ await assert.rejects(readPdlPerson('test-key',company,roles,'2026-12-11',async()=>({ok:true,status:200,json:async()=>({data:[record,record]})})),/Unexpected/);
+});
+test('applying person data preserves CRM contacts, verified details, warm paths and is idempotent',()=>{
+ const contact=personContact(record,company,roles,'2026-12-11')!;
+ let state={...emptyWorkspace(),companies:[company]};
+ state=applyPerson(state,contact);state=applyPerson(state,contact);assert.equal(state.contacts.length,1);assert.equal(state.signals.length,0);
+ state.contacts[0]={...contact,contactId:'hubspot:1',emailVerified:true,warmPaths:[{connectorName:'Sam',relationship:'Project',strength:'Direct',isSampleData:false}]};
+ state=applyPerson(state,{...contact,phone:'+12025550124'});assert.equal(state.contacts[0].contactId,'hubspot:1');assert.equal(state.contacts[0].emailVerified,true);assert.equal(state.contacts[0].warmPaths?.length,1);
+});
