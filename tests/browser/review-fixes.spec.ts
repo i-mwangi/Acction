@@ -43,6 +43,7 @@ test('failed public checks show errors, retry succeeds, and permit linking requi
   await page.evaluate(() => localStorage.setItem('acction-preview-v2', JSON.stringify({ companies: [{ companyId: 'buyer', name: 'Actual Foods', vertical: 'Manufacturing', isSampleData: false }], signals: [], contacts: [], reviews: [], issueBindings: {}, knowledge: { pages: [], rules: [{ key: 'industries', values: ['Manufacturing'], pageId: 'confirmed-icp', pageTitle: 'Confirmed ICP', isSampleData: false }], bytes: 0, indexedAt: '2026-12-10', warnings: [] }, permitCandidates: [{ permitId: 'PERMIT123', contractorName: 'Installer LLC', date: '2026-12-09', title: 'Expansion refrigeration permit', sourceUrl: 'https://abc.austintexas.gov/permit/123' }] })));
   await page.reload();
   await page.getByRole('button', { name: /^(Leads|Prospects)$/ }).click();
+  await page.locator('.leads-help > summary').first().click();
   const checks = page.getByRole('region', { name: 'Public record checks' });
   // Named sections with headings are exposed as regions.
   await expect(checks.getByRole('alert')).toContainText('US contract awards unavailable');
@@ -50,6 +51,7 @@ test('failed public checks show errors, retry succeeds, and permit linking requi
   await checks.getByRole('button', { name: 'Check public records / retry' }).click();
   await expect(checks).toContainText('Last successful check: 2026-12-10');
   await expect(checks.getByRole('alert')).toHaveCount(0);
+  await page.locator('.leads-help > summary').first().click();
   const inbox = page.getByRole('region', { name: 'Permit evidence inbox' });
   await expect(inbox).toContainText('Contractor: Installer LLC');
   await expect(inbox.getByRole('button', { name: 'Link permit evidence' })).toBeDisabled();
