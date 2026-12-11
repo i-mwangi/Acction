@@ -13,7 +13,7 @@ export function commandPreview(state: Workspace, prompt: string, icp: string, as
     if (account.isSampleData) return !vertical || account.vertical === vertical;
     try { return matchesDiscovery(account, discoveryFilters(state, selectedIcp(prompt, icp))); } catch { return false; }
   }).slice(0, Math.min(100, requested));
-  const intent = /set.?up|workspace|decide my icp/i.test(prompt) ? 'setup' : /summari[sz]e|understand my company/i.test(prompt) && !/find|leads|prospects/i.test(prompt) ? 'summary' : 'discover';
+  const intent: 'discover' | 'summary' | 'setup' = /set.?up|workspace|decide my icp/i.test(prompt) ? 'setup' : /summari[sz]e|understand my company/i.test(prompt) && !/find|leads|prospects/i.test(prompt) ? 'summary' : 'discover';
   const qualified = accounts.filter(account => account.outreachEligible).length;
   const icpConfirmed = view.knowledge.rules.length > 0;
   let answer: string;
@@ -26,5 +26,5 @@ export function commandPreview(state: Workspace, prompt: string, icp: string, as
   else answer = `${accounts.length} evidence-qualified prospect${accounts.length === 1 ? '' : 's'} available${vertical ? ` in ${vertical}` : ''}${requested > accounts.length ? ` (requested ${requested}; no additional accounts invented)` : ''}. Each has multiple recent operational categories and an open contact window. Results are ranked from stored company profiles and dated evidence.`;
   if (intent === 'discover' && icpConfirmed && (qualified !== accounts.length || accounts.length === 0)) answer = `${accounts.length} stored prospects match${vertical ? ` in ${vertical}` : ''}; ${qualified} have corroborated buying evidence. Other records remain on the watchlist. Requested ${requested}; missing accounts and contact details were not invented.`;
   if (intent === 'discover' && icpConfirmed && accounts.length === 0) answer = `No stored companies match the selected ICP. Requested ${requested}; no company profiles or buying evidence were invented. Use Show all leads to inspect other stored companies.`;
-  return { intent, requested, state: { ...state, recents: [{ prompt, answer, date: asOf }, ...(state.recents ?? [])].slice(0, 20) }, answer, companyIds };
+  return { intent, requested, state: { ...state, recents: [{ prompt, answer, date: asOf, intent, icp, companyIds }, ...(state.recents ?? [])].slice(0, 20) }, answer, companyIds };
 }

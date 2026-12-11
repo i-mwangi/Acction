@@ -32,7 +32,7 @@ export interface Workspace {
   outcomes?: { id: string; companyId: string; result: 'won' | 'lost'; date: string; categories: Category[]; signalIds: string[]; lossReason: string; isSampleData: boolean; dimensionSnapshot?: Breakdown }[];
   learnedWeights?: Breakdown;
   sampleLearnedWeights?: Breakdown;
-  recents?: { prompt: string; answer: string; date: string }[];
+  recents?: { prompt: string; answer: string; date: string; intent?: 'discover' | 'summary' | 'setup'; icp?: string; companyIds?: string[] }[];
   enrichmentRequests?: { id: string; companyIds: string[]; status: 'awaiting_provider'; date: string }[];
 }
 export function emptyWorkspace(): Workspace {
