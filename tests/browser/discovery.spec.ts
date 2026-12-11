@@ -24,7 +24,7 @@ test('enriched company links and provenance appear on the profile without invent
 test('localhost connection settings never collect or save a discovery key', async ({ page }) => {
   await page.goto('/'); await page.getByRole('button', { name: 'Connections and setup' }).click();
   const dialog = page.getByRole('dialog');
-  await expect(dialog).toContainText('Worldwide company discovery');
+  await expect(dialog.getByRole('region', { name: 'Worldwide company discovery', exact: true })).toBeVisible();
   await expect(dialog).toContainText('Connect in the installed Forge app');
   await expect(page.getByLabel('PDL API key')).toHaveCount(0);
 });
