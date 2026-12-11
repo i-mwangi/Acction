@@ -94,24 +94,21 @@ test('Home command uses selected ICP and retains a recent conversation after rel
   await page.reload();
   await expect(page.locator('.recent-list').getByRole('button', { name: 'Find me 12 leads in my ICP' })).toBeVisible();
   await page.locator('.recent-list').getByRole('button', { name: 'Find me 12 leads in my ICP' }).click();
-  await expect(page.getByRole('heading', { name: 'Saved lead search', exact: true })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Lead search results' })).toBeVisible();
   await expect(page.getByText('Rovo opened separately', { exact: true })).toHaveCount(0);
-  await expect(page.getByRole('combobox', { name: 'Primary ICP', exact: true })).toHaveValue('Fintech');
-  await expect(page.locator('.answer-accounts')).toContainText('Copperlane Payments');
-  await expect(page.locator('.answer-accounts')).not.toContainText('Sorrelwick');
-  await page.screenshot({ path: 'test-results/home-saved-search.png', fullPage: true });
-  await page.getByRole('button', { name: 'View search results', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Copperlane Payments', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Sorrelwick Cold Storage LLC', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Home', exact: true }).click();
+  await expect(page.getByRole('combobox', { name: 'Primary ICP', exact: true })).toHaveValue('Fintech');
+  await expect(page.locator('.command-answer')).toHaveCount(0);
   await page.getByRole('button', { name: 'New chat', exact: true }).click();
   await expect(page.locator('.command-answer')).toHaveCount(0);
 });
 
-test('legacy recent requests clear unrelated result links and never claim a Rovo launch', async ({ page }) => {
+test('legacy recent lead searches open stored leads without rerunning a search or showing a Home card', async ({ page }) => {
   await page.evaluate(() => {
     const state = JSON.parse(localStorage.getItem('acction-preview-v2')!);
-    state.recents = [{ prompt: 'Older saved request', answer: 'Older saved response', date: '2026-12-04' }];
+    state.recents = [{ prompt: 'Find me 12 leads from earlier', answer: 'Older saved response', date: '2026-12-04' }];
     localStorage.setItem('acction-preview-v2', JSON.stringify(state));
   });
   await page.reload();
@@ -119,12 +116,14 @@ test('legacy recent requests clear unrelated result links and never claim a Rovo
   await page.getByRole('textbox', { name: 'Ask your signal analyst' }).fill('Find me 12 leads in my ICP');
   await page.getByRole('button', { name: 'Send command' }).click();
   await page.getByRole('button', { name: 'Home', exact: true }).click();
-  await expect(page.locator('.answer-accounts')).toContainText('Copperlane Payments');
-  await page.locator('.recent-list').getByRole('button', { name: 'Older saved request', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Saved request', exact: true })).toBeVisible();
-  await expect(page.locator('.answer-accounts')).toHaveCount(0);
+  await expect(page.locator('.command-answer')).toHaveCount(0);
+  await page.locator('.recent-list').getByRole('button', { name: 'Find me 12 leads from earlier', exact: true }).click();
+  await expect(page.getByRole('heading', { name: /Leads 9 prospects/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Sorrelwick Cold Storage LLC', exact: true })).toBeVisible();
+  await expect(page.getByRole('status')).toContainText('without running a new search');
   await expect(page.getByText('Rovo opened separately', { exact: true })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Open Leads', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Home', exact: true }).click();
+  await expect(page.locator('.command-answer')).toHaveCount(0);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('acction-preview-v2')!).recents.length)).toBe(2);
 });
 
