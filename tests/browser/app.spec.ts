@@ -82,7 +82,8 @@ test('small viewport keeps the page usable with a horizontally scrollable queue'
 
 test('Home command uses selected ICP and retains a recent conversation after reload', async ({ page }) => {
   await page.getByRole('button', { name: 'Home', exact: true }).click();
-  await page.getByRole('combobox', { name: 'Primary ICP', exact: true }).selectOption('Fintech');
+  await page.getByRole('combobox', { name: 'Primary ICP', exact: true }).click();
+  await page.getByRole('option', { name: 'Fintech', exact: true }).click();
   await page.getByRole('textbox', { name: 'Ask your signal analyst' }).fill('Find me 12 leads in my ICP');
   await page.getByRole('button', { name: 'Send command' }).click();
   await expect(page.getByRole('region', { name: 'Lead search results' })).toContainText('1 evidence-qualified prospect available in Fintech');
@@ -101,7 +102,7 @@ test('Home command uses selected ICP and retains a recent conversation after rel
   await expect(page.getByRole('button', { name: 'Copperlane Payments', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Sorrelwick Cold Storage LLC', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Home', exact: true }).click();
-  await expect(page.getByRole('combobox', { name: 'Primary ICP', exact: true })).toHaveValue('Fintech');
+  await expect(page.getByRole('combobox', { name: 'Primary ICP', exact: true })).toHaveText('Fintech');
   await expect(page.locator('.command-answer')).toHaveCount(0);
   await page.getByRole('button', { name: 'New chat', exact: true }).click();
   await expect(page.locator('.command-answer')).toHaveCount(0);
@@ -114,7 +115,8 @@ test('legacy recent lead searches open stored leads without rerunning a search o
     localStorage.setItem('acction-preview-v2', JSON.stringify(state));
   });
   await page.reload();
-  await page.getByRole('combobox', { name: 'Primary ICP', exact: true }).selectOption('Fintech');
+  await page.getByRole('combobox', { name: 'Primary ICP', exact: true }).click();
+  await page.getByRole('option', { name: 'Fintech', exact: true }).click();
   await page.getByRole('textbox', { name: 'Ask your signal analyst' }).fill('Find me 12 leads in my ICP');
   await page.getByRole('button', { name: 'Send command' }).click();
   await page.getByRole('button', { name: 'Home', exact: true }).click();
