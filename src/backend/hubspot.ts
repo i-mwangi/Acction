@@ -18,7 +18,7 @@ export async function connectHubSpot(context: UserContext, payload: Record<strin
   // Validate both read scopes before storing. No credential or upstream response is logged or returned.
   await readHubSpot(token, fetch);
   await kvs.setSecret(secretKey(context), { token, portalId, vertical });
-  return changeWorkspace(context, state => ({ ...state, hubspot: { connected: true, portalId } }));
+  return changeWorkspace(context, state => ({ ...state, hubspot: { connected: true, enabled: true, portalId } }));
 }
 export async function syncHubSpot(context: UserContext) {
   const credential = await kvs.getSecret<Credential>(secretKey(context));
@@ -28,7 +28,7 @@ export async function syncHubSpot(context: UserContext) {
 }
 export async function syncHubSpotIfConnected(context: UserContext) {
   const state = await readWorkspace(context);
-  return state.hubspot?.connected ? syncHubSpot(context) : state;
+  return state.hubspot?.connected && state.hubspot.enabled !== false ? syncHubSpot(context) : state;
 }
 export async function disconnectHubSpot(context: UserContext) {
   await kvs.deleteSecret(secretKey(context));

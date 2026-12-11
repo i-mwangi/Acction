@@ -90,5 +90,5 @@ export function importHubSpot(state: Workspace, batch: HubSpotBatch, portalId: s
       importedContacts++;
     }
   }
-  return { ...state, companies, contacts, reviews, hubspot: { connected: true, portalId, lastSync: asOf, importedCompanies, importedContacts, hasMore: batch.hasMore } };
+  return { ...state, companies, contacts, reviews, hubspot: { connected: true, enabled: state.hubspot?.enabled ?? true, portalId, lastSync: asOf, importedCompanies, importedContacts, hasMore: batch.hasMore } };
 }
