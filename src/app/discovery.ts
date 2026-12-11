@@ -4,6 +4,13 @@ import { nameSimilarity, resolveEntity } from '../engine/resolveEntity';
 import { companyLinkedInUrl, publicCompanyUrl } from '../engine/companyProfile';
 
 const norm = (value: string) => value.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+export function employeeRange(value: string) {
+  const match = value.trim().match(/^(\d+)\s*(?:[-–]\s*(\d+)|(\+))$/);
+  if (!match) throw new Error('Company sizes must use ranges such as 51-200 or 1000+.');
+  const min = Number(match[1]), max = match[2] ? Number(match[2]) : undefined;
+  if (min < 1 || (max !== undefined && max < min)) throw new Error('Invalid company size range. Review the confirmed ICP.');
+  return { gte: min, ...(max !== undefined ? { lte: max } : {}) };
+}
 export const industryMatches = (fact: string, target: string) => {
   const a = norm(fact), b = norm(target);
   return !!a && !!b && (a === b || ` ${a} `.includes(` ${b} `));
@@ -18,27 +25,43 @@ export function matchesDiscovery(company: Company, filters: ReturnType<typeof di
   const industry = company.industry ?? (company.vertical !== 'Unclassified' ? company.vertical : '');
   return filters.industries.some(target => industryMatches(industry, target)) && (!filters.sizes.length || filters.sizes.some(size => {
     if (!company.employeeCount) return false;
-    const [min, max] = size.split(/[-–]/).map(Number);
-    return company.employeeCount >= min && (size.endsWith('+') || company.employeeCount <= max);
+    const range = employeeRange(size);
+    return company.employeeCount >= range.gte && (range.lte === undefined || company.employeeCount <= range.lte);
   }));
 }
 export function pdlQuery(filters: ReturnType<typeof discoveryFilters>, excludeDomains: string[] = []) {
-  const must: unknown[] = [{ bool: { should: filters.industries.map(value => ({ match_phrase: { industry: norm(value) } })), minimum_should_match: 1 } }];
-  if (filters.sizes.length) must.push({ bool: { should: filters.sizes.map(size => { const [min, max] = size.split(/[-–]/).map(Number); return { range: { employee_count: { gte: min, ...(!size.endsWith('+') ? { lte: max } : {}) } } }; }), minimum_should_match: 1 } });
+  const must: unknown[] = [{ bool: { should: filters.industries.map(value => ({ match_phrase: { industry: norm(value) } })) } }];
+  if (filters.sizes.length) must.push({ bool: { should: filters.sizes.map(size => ({ range: { employee_count: employeeRange(size) } })) } });
   return { bool: { must, ...(excludeDomains.length ? { must_not: [{ terms: { website: excludeDomains.slice(0, 100) } }] } : {}) } };
 }
 export function discoveryAllowance(requested: number, matchingStored: number, dailyCap: number, reserved: number) {
   return Math.max(0, Math.min(25, Math.min(100, requested) - matchingStored, dailyCap - reserved));
 }
 type Http = (url: string, init: { headers: Record<string, string> }) => Promise<{ ok: boolean; status: number; json(): Promise<unknown> }>;
+export function safePdlDiagnostic(body: unknown, key: string) {
+  if (!body || typeof body !== 'object') return '';
+  const data = body as Record<string, unknown>;
+  const error = data.error;
+  const message = typeof error === 'string' ? error : error && typeof error === 'object' ? (error as Record<string, unknown>).message : data.message;
+  if (typeof message !== 'string') return '';
+  return message.split(key).join('[redacted]').split(encodeURIComponent(key)).join('[redacted]').replace(/Bearer\s+[^\s,;]+/gi, '[redacted]').replace(/(?:api[_ -]?key|authorization|token)\s*[:=]\s*[^\s,;]+/gi, '[redacted]').replace(/[\u0000-\u001f]/g, ' ').slice(0, 350);
+}
+export class PdlRequestError extends Error {
+  constructor(public readonly status: number, diagnostic = '') { super((status === 400 ? 'PDL rejected the search query (400).' : status === 401 ? 'PDL rejected the API key.' : status === 403 ? 'PDL Company Search is not available with this key or plan.' : status === 429 ? 'PDL quota or rate limit reached. Check your provider dashboard.' : `PDL search unavailable (${status}).`) + (diagnostic ? ` Provider reason: ${diagnostic}` : '')); }
+}
 export async function readPdl(key: string, query: unknown, limit: number, http: Http): Promise<Company[]> {
   if (!Number.isInteger(limit) || limit < 1 || limit > 25) throw new Error('Discovery is limited to 1–25 companies per request.');
-  const params = new URLSearchParams({ query: JSON.stringify(query), size: String(limit) });
+  // PDL expects an Elasticsearch search object, including its query envelope.
+  const params = new URLSearchParams({ query: JSON.stringify({ query }), size: String(limit) });
   let response: Awaited<ReturnType<Http>>;
   try { response = await http(`https://api.peopledatalabs.com/v5/company/search?${params}`, { headers: { 'X-Api-Key': key, Accept: 'application/json' } }); }
   catch { throw new Error('PDL connection unavailable. Stored results are still available.'); }
   if (response.status === 404) return [];
-  if (!response.ok) throw new Error(response.status === 401 ? 'PDL rejected the API key.' : response.status === 403 ? 'PDL Company Search is not available with this key or plan.' : response.status === 429 ? 'PDL quota or rate limit reached. Check your provider dashboard.' : `PDL search unavailable (${response.status}). Stored results are still available.`);
+  if (!response.ok) {
+    let diagnostic = '';
+    if (response.status === 400) try { diagnostic = safePdlDiagnostic(await response.json(), key); } catch { /* controlled status remains available */ }
+    throw new PdlRequestError(response.status, diagnostic);
+  }
   let body: { data?: unknown[] };
   try { body = await response.json() as typeof body; } catch { throw new Error('Unexpected PDL company response.'); }
   if (!body || !Array.isArray(body.data) || body.data.length > limit) throw new Error('Unexpected PDL company response.');

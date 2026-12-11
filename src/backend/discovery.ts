@@ -3,7 +3,7 @@ import { kvs } from '@forge/kvs';
 import { accountIdFromContext, type UserContext } from './identity';
 import { requireAppLicense } from './licensing';
 import { readWorkspace, changeWorkspace } from './repository';
-import { discoveryAllowance, discoveryFilters, importDiscoveredCompanies, matchesDiscovery, pdlQuery, readPdl } from '../app/discovery';
+import { discoveryAllowance, discoveryFilters, importDiscoveredCompanies, matchesDiscovery, pdlQuery, readPdl, PdlRequestError } from '../app/discovery';
 import { commandPreview, selectedIcp } from '../app/commands';
 
 const owner = (context: UserContext) => { requireAppLicense(); return `discovery:${accountIdFromContext(context)}`; };
@@ -43,7 +43,12 @@ export async function discoverIfConnected(context: UserContext, prompt: string, 
     // Reserve maximum possible records before calling the provider. Failed/ambiguous calls retain the reservation.
     await kvs.set(key, spent + limit, { ttl: { value: 2, unit: 'DAYS' } });
     const query = pdlQuery(filters, state.companies.filter(company => !company.isSampleData).flatMap(company => company.domain ? [company.domain] : []));
-    const companies = await readPdl(credential.token, query, limit, fetch);
+    let companies;
+    try { companies = await readPdl(credential.token, query, limit, fetch); }
+    catch (error) {
+      if (error instanceof PdlRequestError && [400, 401, 403, 429].includes(error.status)) await kvs.set(key, spent, { ttl: { value: 2, unit: 'DAYS' } });
+      throw error;
+    }
     let obsolete = false;
     await changeWorkspace(context, current => {
       if (!current.discovery?.connected || !current.knowledge.rules.length || JSON.stringify(discoveryFilters(current, selection)) !== JSON.stringify(filters)) { obsolete = true; return current; }

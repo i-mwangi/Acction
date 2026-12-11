@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { emptyWorkspace } from '../src/data/workspace';
 import { confirmIcp, decideReview, workspaceView } from '../src/app/service';
-import { discoveryAllowance, discoveryFilters, importDiscoveredCompanies, matchesDiscovery, pdlQuery, readPdl } from '../src/app/discovery';
+import { discoveryAllowance, discoveryFilters, employeeRange, importDiscoveredCompanies, matchesDiscovery, pdlQuery, readPdl, PdlRequestError, safePdlDiagnostic } from '../src/app/discovery';
 import { commandPreview } from '../src/app/commands';
 import { companyLinkedInUrl, publicCompanyUrl } from '../src/engine/companyProfile';
 
@@ -23,16 +23,47 @@ test('PDL search constructs bounded ICP filters without a US restriction or cred
   const filters = discoveryFilters(state());
   const query = pdlQuery(filters, ['existing.test']);
   assert.match(JSON.stringify(query), /food production/); assert.match(JSON.stringify(query), /employee_count/);
+  assert.doesNotMatch(JSON.stringify(query), /minimum_should_match/, 'PDL interprets this unsupported option as a company field and rejects it');
   assert.doesNotMatch(JSON.stringify(query), /united states|country/);
   const records = await readPdl('secret-key', query, 12, async (url, init) => {
     assert.equal(new URL(url).origin, 'https://api.peopledatalabs.com');
     assert.equal(new URL(url).searchParams.get('size'), '12'); assert.ok(!url.includes('secret-key'));
+    assert.deepEqual(JSON.parse(new URL(url).searchParams.get('query')!), { query });
     assert.equal(init.headers['X-Api-Key'], 'secret-key'); return response();
   });
   assert.equal(records[0].website, 'https://realfoods.test/'); assert.equal(records[0].linkedinUrl, 'https://linkedin.com/company/real-foods');
   assert.equal(records[0].country, 'kenya'); assert.equal(records[0].description, 'Food manufacturer');
   assert.equal(records[0].employeeCount, 100); assert.equal(records[0].foundedYear, 2005);
   await assert.rejects(readPdl('key', query, 26, response), /1–25/);
+});
+
+test('PDL connection check and industry search both use the documented Elasticsearch query envelope', async () => {
+  for (const clause of [{ term: { website: 'acction-connection-check.invalid' } }, pdlQuery(discoveryFilters(state()))]) {
+    await readPdl('key', clause, 1, async url => {
+      const query = JSON.parse(new URL(url).searchParams.get('query')!);
+      assert.ok(query.query); assert.equal(query.bool, undefined); assert.equal(query.term, undefined);
+      return { ok: false, status: 404, json: async () => ({}) };
+    });
+  }
+  assert.deepEqual(employeeRange('1000+'), { gte: 1000 });
+  assert.deepEqual(employeeRange('51-200'), { gte: 51, lte: 200 });
+  assert.throws(() => employeeRange('200-51'), /Invalid/);
+  assert.throws(() => employeeRange('unknown'), /ranges/);
+  assert.doesNotMatch(JSON.stringify(pdlQuery({ industries: ['food production'], sizes: ['1000+'] })), /null/);
+  await assert.rejects(readPdl('key', {}, 1, async () => ({ ok: false, status: 400, json: async () => ({}) })), error => error instanceof PdlRequestError && error.status === 400);
+});
+
+test('empty search results never claim corroboration or a live Rovo handoff', () => {
+  const result = commandPreview(state(), 'Find me 12 leads', 'Primary ICP', date);
+  assert.equal(result.companyIds.length, 0);
+  assert.match(result.answer, /No stored companies match/);
+  assert.doesNotMatch(result.answer, /Each has|evidence-qualified|local command preview|opens the Rovo/);
+});
+
+test('provider diagnostics preserve useful validation reasons but redact credentials and controls', async () => {
+  const message = safePdlDiagnostic({ error: { message: 'Unsupported field; api_key=secret-key\nAuthorization: Bearer another-secret' } }, 'secret-key');
+  assert.match(message, /Unsupported field/); assert.doesNotMatch(message, /secret-key|another-secret|\n/);
+  await assert.rejects(readPdl('secret-key', {}, 1, async () => ({ ok: false, status: 400, json: async () => ({ error: { message: 'Invalid field with key secret-key' } }) })), error => String(error).includes('Invalid field') && !String(error).includes('secret-key'));
 });
 
 test('worldwide records combine with CRM companies, preserve contacts and do not create buying signals', async () => {
