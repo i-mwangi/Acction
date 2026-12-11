@@ -7,9 +7,9 @@ import type { Workspace } from '../data/workspace';
 import { addVerticalSamples } from '../data/verticals';
 import { mergeEnrichment } from './discovery';
 
-export function workspaceView(state: Workspace, asOf: string) {
+export function workspaceView(state: Workspace, asOf: string, showSamples = false) {
   const live = state.companies.some(company => !company.isSampleData);
-  const companies = (live ? state.companies.filter(company => !company.isSampleData) : state.companies).map(company => {
+  const companies = (showSamples ? state.companies.filter(company => company.isSampleData) : live ? state.companies.filter(company => !company.isSampleData) : state.companies).map(company => {
     const contacts = state.contacts.filter(contact => contact.companyId === company.companyId);
     const signals = state.signals.filter(signal => signal.companyId === company.companyId);
     const derived = deriveBreakdown(company, contacts, signals, state.knowledge, asOf);
@@ -17,7 +17,7 @@ export function workspaceView(state: Workspace, asOf: string) {
   });
   const order = ['S', 'A', 'B', 'C'];
   companies.sort((a, b) => order.indexOf(a.tier) - order.indexOf(b.tier) || b.icpScore - a.icpScore || a.name.localeCompare(b.name));
-  return { discovery: state.discovery, publicRecordChecks: state.publicRecordChecks, permitCandidates: state.permitCandidates ?? [], hubspot: state.hubspot, accounts: companies, reviews: live ? state.reviews.filter(review => !review.isSampleData) : state.reviews, knowledge: state.knowledge, asOf, spendingCheckedOn: state.spendingCheckedOn, recordsCheckedOn: state.recordsCheckedOn, verticalsCheckedOn: state.verticalsCheckedOn, issueBindings: state.issueBindings, lists: state.lists ?? [], sequences: state.sequences ?? [], outcomes: state.outcomes ?? [], learnedWeights: state.learnedWeights, sampleLearnedWeights: state.sampleLearnedWeights, recents: state.recents ?? [], enrichmentRequests: state.enrichmentRequests ?? [] };
+  return { discovery: state.discovery, publicRecordChecks: state.publicRecordChecks, permitCandidates: state.permitCandidates ?? [], hubspot: state.hubspot, accounts: companies, reviews: showSamples ? state.reviews.filter(review => review.isSampleData) : live ? state.reviews.filter(review => !review.isSampleData) : state.reviews, knowledge: state.knowledge, asOf, spendingCheckedOn: state.spendingCheckedOn, recordsCheckedOn: state.recordsCheckedOn, verticalsCheckedOn: state.verticalsCheckedOn, issueBindings: state.issueBindings, lists: state.lists ?? [], sequences: state.sequences ?? [], outcomes: state.outcomes ?? [], learnedWeights: state.learnedWeights, sampleLearnedWeights: state.sampleLearnedWeights, recents: state.recents ?? [], enrichmentRequests: state.enrichmentRequests ?? [] };
 }
 export type WorkspaceView = ReturnType<typeof workspaceView>;
 export type Prospect = WorkspaceView['accounts'][number];
