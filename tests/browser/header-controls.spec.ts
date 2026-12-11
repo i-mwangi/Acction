@@ -1,0 +1,28 @@
+import { test, expect } from '@playwright/test';
+test('black surfaces, neutral score styling and working profile notifications and sample switch', async ({ page }) => {
+ await page.goto('/');
+ await expect(page.locator('.home-main')).toHaveCSS('background-color','rgb(0, 0, 0)');
+ await expect(page.locator('.home-main')).toHaveCSS('background-image','none');
+ await expect(page.locator('.sidebar')).toHaveCSS('background-color','rgb(0, 0, 0)');
+ await page.getByRole('button',{name:'Workspace profile',exact:true}).click();
+ await expect(page.getByRole('dialog')).toContainText('Your Acction workspace');
+ await page.getByRole('button',{name:'Manage connections',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'API keys',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Close dialog',exact:true}).click();
+ await page.getByRole('button',{name:'Notifications',exact:true}).click();
+ await expect(page.getByRole('dialog')).toContainText('No pending reviews or public-record errors.');
+ await page.getByRole('button',{name:'Close dialog',exact:true}).click();
+ await page.evaluate(()=>{const state=JSON.parse(localStorage.getItem('acction-preview-v2') ?? '{"contacts":[],"signals":[],"reviews":[],"issueBindings":{},"knowledge":{"pages":[],"rules":[],"warnings":[],"bytes":0}}');state.companies=[{companyId:'real-test',name:'My Saved Company',vertical:'Unclassified',isSampleData:false}];localStorage.setItem('acction-preview-v2',JSON.stringify(state));});
+ await page.reload();await page.getByRole('button',{name:/Try a sample/}).click();
+ await expect(page.getByRole('button',{name:'Sorrelwick Cold Storage LLC',exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'My Saved Company',exact:true})).toHaveCount(0);
+ await expect(page.locator('.leads-table tbody tr').first().locator('td').nth(7).locator('.tier')).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+ await page.getByRole('button',{name:'Back to my leads',exact:true}).click();
+ await expect(page.getByRole('button',{name:'My Saved Company',exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Sorrelwick Cold Storage LLC',exact:true})).toHaveCount(0);
+ await page.getByRole('button',{name:'Home',exact:true}).click();
+ await page.getByRole('button',{name:/Knowledge Base/}).click();
+ await page.getByRole('tab',{name:'7-input team fit calculator'}).click();
+ await expect(page.locator('.fit-result')).toHaveCSS('background-color','rgb(8, 8, 8)');
+ await expect(page.locator('.fit-result')).toHaveCSS('background-image','none');
+});
