@@ -179,6 +179,17 @@ resources:
     path: dist
 permissions:
   external:
+    images:
+      - address: https://www.google.com
+        inScopeEUD: false
+      - address: https://t0.gstatic.com
+        inScopeEUD: false
+      - address: https://t1.gstatic.com
+        inScopeEUD: false
+      - address: https://t2.gstatic.com
+        inScopeEUD: false
+      - address: https://t3.gstatic.com
+        inScopeEUD: false
     fetch:
       backend:
         - address: https://api.hubapi.com
