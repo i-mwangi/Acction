@@ -41,6 +41,8 @@ export async function call<T = unknown>(name: string, payload: Record<string, un
     case 'connectHubSpot':
     case 'syncHubSpot':
     case 'disconnectHubSpot': throw new Error('Connect HubSpot in the installed Forge app. Credentials are never stored in this local preview.');
+    case 'updateDiscoveryCap': throw new Error('PDL cap changes require the installed Forge app.');
+    case 'enrichPeople': throw new Error('Live PDL person enrichment requires the installed Forge app.');
     case 'connectDiscovery':
     case 'disconnectDiscovery': throw new Error('Connect People Data Labs in the installed Forge app. API keys are never stored in this preview.');
     case 'getWorkspace': break;
