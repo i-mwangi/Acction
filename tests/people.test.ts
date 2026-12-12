@@ -44,3 +44,32 @@ test('automatic lookups batch the requested 12 only and skip duplicate, sample, 
  assert.deepEqual(buyerBatches(ids,accounts,[]),[]);
  assert.deepEqual(buyerBatches(ids,[{...accounts[0],isSampleData:true},{...accounts[1],domain:undefined},{...accounts[2],contacts:[personContact(record,accounts[2],roles,'2026-12-12')!]}],roles),[]);
 });
+
+import { runBuyerBatch, retryDelay } from '../src/app/autoBuyers';
+test('expanded titles use the same employer and role checks in search and import',()=>{
+ const titles=['Factory Manager','Site Manager','Manufacturing Manager','Operations Director','Head of Operations','COO','Vice President of Manufacturing'];
+ const targets=[...roles,'Director of Operations','VP of Operations'];
+ for(const job_title of titles){
+   assert.ok(JSON.stringify(personQuery(company,targets)).includes(job_title.toLowerCase()));
+   assert.ok(personContact({...record,job_title},company,targets,'2026-12-12'));
+   assert.equal(personContact({...record,job_title,job_company_website:'other.com'},company,targets,'2026-12-12'),undefined);
+ }
+ assert.equal(personContact({...record,job_title:'COO'},company,roles,'2026-12-12'),undefined);
+});
+test('retry once after throttling, without searching completed companies again',async()=>{
+ const calls:string[][]=[], waits:number[]=[];
+ const result=await runBuyerBatch(['a','b','c'],async ids=>{
+   calls.push(ids);
+   return {attempted:2,stopped:true,retryAfterMs:retryDelay(429,'70')};
+ },()=>{},async ms=>{waits.push(ms)});
+ assert.deepEqual(calls,[['a','b','c'],['b','c']]);
+ assert.deepEqual(waits,[70000]);assert.ok(result.stopped);
+ assert.equal(retryDelay(429,'300'),undefined);
+ for(const code of [400,401,403,404])assert.equal(retryDelay(code,null),undefined);
+});
+test('transient provider error recovers and cap stops are never retried',async()=>{
+ let count=0;
+ const result=await runBuyerBatch(['a'],async()=>({attempted:1,stopped:++count===1,retryAfterMs:retryDelay(503,null)}),()=>{},async ms=>assert.equal(ms,3000));
+ assert.equal(result.stopped,false);
+ await runBuyerBatch(['a'],async()=>({attempted:0,stopped:true}),()=>{},async()=>assert.fail());
+});
