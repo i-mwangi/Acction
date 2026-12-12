@@ -47,7 +47,7 @@ export function safePdlDiagnostic(body: unknown, key: string) {
   return message.split(key).join('[redacted]').split(encodeURIComponent(key)).join('[redacted]').replace(/Bearer\s+[^\s,;]+/gi, '[redacted]').replace(/(?:api[_ -]?key|authorization|token)\s*[:=]\s*[^\s,;]+/gi, '[redacted]').replace(/[\u0000-\u001f]/g, ' ').slice(0, 350);
 }
 export class PdlRequestError extends Error {
-  constructor(public readonly status: number, diagnostic = '') { super((status === 400 ? 'PDL rejected the search query (400).' : status === 401 ? 'PDL rejected the API key.' : status === 403 ? 'PDL Company Search is not available with this key or plan.' : status === 429 ? 'PDL quota or rate limit reached. Check your provider dashboard.' : `PDL search unavailable (${status}).`) + (diagnostic ? ` Provider reason: ${diagnostic}` : '')); }
+  constructor(public readonly status: number, diagnostic = '', public readonly retryHeader?:string|null) { super((status === 400 ? 'PDL rejected the search query (400).' : status === 401 ? 'PDL rejected the API key.' : status === 403 ? 'PDL Company Search is not available with this key or plan.' : status === 429 ? 'PDL quota or rate limit reached. Check your provider dashboard.' : `PDL search unavailable (${status}).`) + (diagnostic ? ` Provider reason: ${diagnostic}` : '')); }
 }
 export async function readPdl(key: string, query: unknown, limit: number, http: Http): Promise<Company[]> {
   if (!Number.isInteger(limit) || limit < 1 || limit > 25) throw new Error('Discovery is limited to 1–25 companies per request.');
