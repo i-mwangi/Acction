@@ -17,6 +17,8 @@ export interface Review {
   enrichment?: Company;
 }
 export interface Workspace {
+  prospeo?: { id:string; mobile:boolean };
+  prospeoUsage?: {day:string;ids:string[]};
   discovery?: { connected: boolean; enabled?: boolean; dailyCap: number; lastSearch?: string };
   publicRecordChecks?: { date: string; scope: string; errors: string[] };
   permitCandidates?: import('../integrations/permits').BuildingPermit[];

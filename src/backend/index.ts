@@ -102,6 +102,9 @@ resolver.define('slackPreview', async (request: Request) => slackDigest(await re
 resolver.define('connectHubSpot', async (request: Request) => response(request, await connectHubSpot(request.context, request.payload)));
 resolver.define('syncHubSpot', async (request: Request) => response(request, await syncHubSpot(request.context)));
 resolver.define('disconnectHubSpot', async (request: Request) => response(request, await disconnectHubSpot(request.context)));
+import { configureProspeo, completeBuyer } from './prospeo';
+resolver.define('configureProspeo', async (r:Request)=>response(r,await configureProspeo(r.context,r.payload)));
+resolver.define('completeBuyer', async (r:Request)=>response(r,await completeBuyer(r.context,text(r.payload.companyId))));
 resolver.define('connectDiscovery', async (request: Request) => response(request, await connectDiscovery(request.context, request.payload)));
 resolver.define('updateDiscoveryCap', async (request: Request) => response(request, await updateDiscoveryCap(request.context, request.payload)));
 resolver.define('enrichPeople', async (request: Request) => { const result = await enrichPeople(request.context, request.payload); return { workspace: response(request, result.state), message: result.message, retryAfterMs:result.retryAfterMs, attempted:result.attempted, enriched:result.enriched, stopped:result.stopped, details:result.details }; });

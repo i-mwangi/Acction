@@ -194,6 +194,8 @@ permissions:
       backend:
         - address: https://api.hubapi.com
           inScopeEUD: true
+        - address: https://api.prospeo.io
+          inScopeEUD: true
         - address: https://api.peopledatalabs.com
           inScopeEUD: true
         - address: https://api.usaspending.gov
