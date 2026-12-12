@@ -1,4 +1,4 @@
-import { buyerBatches } from '../app/autoBuyers';
+import { buyerBatches, runBuyerBatch } from '../app/autoBuyers';
 import { IcpSelect } from './icpSelect';
 import { InfoIcon } from './infoIcon';
 import { CompanyLogo } from './companyLogo';
@@ -100,6 +100,38 @@ function App() {
     } else navigate('home');
   };
   const [autoBuyers, setAutoBuyers] = useState(true);
+  const findBuyers = async (workspace:View, ids:string[], refresh=false) => {
+    const roles = workspace.knowledge.rules.filter(r => r.key === 'roles' && !r.isSampleData)
+      .flatMap(r => r.values).map(role => role.trim().toLowerCase()).filter(Boolean);
+    const batches = buyerBatches(ids, workspace.accounts, roles, refresh);
+    const total = batches.flat().length;
+    let attempted = 0, enriched = 0;
+    for (const companyIds of batches) {
+      setNotice(`Finding buyers · ${attempted} of ${total} lookups attempted…`);
+      try {
+        const batch = await runBuyerBatch(companyIds,
+          targets => call<{workspace:View;attempted:number;enriched:number;stopped:boolean;details:string[];retryAfterMs?:number}>('enrichPeople', {companyIds:targets, confirmed:true}),
+          result => {
+            attempted += result.attempted;
+            enriched += result.enriched;
+            setData(result.workspace);
+            setAnswer(previous => [previous,...result.details].join(' '));
+            setNotice(`Buyer matches: ${enriched} · ${attempted} attempts across ${total} target companies. Provider details are unverified.`);
+          },
+          ms => {
+            setNotice(`PDL temporarily unavailable. Retrying in ${Math.ceil(ms/1000)} seconds. Keep this tab open.`);
+            return new Promise(resolve=>window.setTimeout(resolve,ms));
+          });
+        if (batch.stopped) { setError(batch.details.at(-1) || 'Buyer lookup stopped.'); break; }
+      } catch (error) {
+        setNotice('');
+        setError(error instanceof Error ? error.message : 'Buyer lookup interrupted. Your leads are still available.');
+        break;
+      }
+    }
+    if (!roles.length) setNotice('Confirm buyer roles in Knowledge Base to find buyers.');
+    else if (!total) setNotice('No new buyer searches needed or eligible. Searches require a company domain or PDL ID.');
+  };
   const submit = async (text = prompt) => {
     setBusy(true); setNotice(''); setError(''); setRovoOpened(false); setAnswer('');  setAnswerKind(null);
     try {
@@ -108,29 +140,7 @@ function App() {
       if (result.intent === 'discover') { setSelected(null); setSurface('prospects'); setDiscoveryIds(result.companyIds); setQuery(''); setTier('all'); setVertical('all'); setOnlyOpen(false); setListFilter('all'); setChecked([]); }
       const connection = result.workspace.discovery;
       if (autoBuyers && !isPreview && !sampleView && result.intent === 'discover' && connection?.connected && connection.enabled !== false && result.companyIds.length) {
-        const roles = result.workspace.knowledge.rules.filter(r => r.key === 'roles' && !r.isSampleData)
-          .flatMap(r => r.values).map(role => role.trim().toLowerCase()).filter(Boolean);
-        const batches = buyerBatches(result.companyIds, result.workspace.accounts, roles);
-        const total = batches.flat().length;
-        let attempted = 0, enriched = 0;
-        for (const companyIds of batches) {
-          setNotice(`Finding buyers · ${attempted} of ${total} companies checked…`);
-          try {
-            const batch = await call<{workspace:View;attempted:number;enriched:number;stopped:boolean;details:string[]}>('enrichPeople', {companyIds, confirmed:true});
-            attempted += batch.attempted;
-            enriched += batch.enriched;
-            setData(batch.workspace);
-            setAnswer(previous => [previous,...batch.details].join(' '));
-            setNotice(`Buyer matches: ${enriched} · Lookups attempted: ${attempted} of ${total}. Provider details are unverified.`);
-            if (batch.stopped) { setError(batch.details.at(-1) || 'Buyer lookup stopped.'); break; }
-          } catch (error) {
-            setNotice('');
-            setError(error instanceof Error ? error.message : 'Buyer lookup interrupted. Your leads are still available.');
-            break;
-          }
-        }
-        if (!roles.length) setNotice('Confirm buyer roles in Knowledge Base to find buyers.');
-        else if (!total) setNotice('No new buyer searches needed or eligible. Searches require a company domain or PDL ID.');
+        await findBuyers(result.workspace,result.companyIds);
       }
       if (!isPreview && !sampleView && result.intent !== 'discover') setRovoOpened(await openSignalAnalyst(`${text}\nSelected ICP: ${icp}. Use the Acction tools and only cite returned evidence.`));
     } catch (error) { setError(error instanceof Error ? error.message : String(error)); } finally { setBusy(false); }
@@ -168,7 +178,7 @@ function App() {
           {answer && answerKind !== 'discover' && <section className="command-answer card"><div className="section-title"><h2>{answerKind === 'setup' ? 'Workspace setup' : answerKind === 'summary' ? 'ICP summary' : 'Saved request'}</h2><Tag>{rovoOpened ? 'Opened in Rovo' : 'Saved response'}</Tag></div><p>{answer}</p>{answerKind === 'saved' && <button onClick={() => { navigate('prospects'); setDiscoveryIds(null); setQuery(''); setTier('all'); setVertical('all'); setOnlyOpen(false); setListFilter('all'); }}>Open Leads</button>}</section>}
           <section className="home-status"><button onClick={() => navigate('prospects')}><span>Open buying windows</span><strong>{data.accounts.filter(account => account.outreachEligible).length}<small>Explore prospects ↗</small></strong></button><button onClick={() => navigate('studio')}><span>Knowledge indexed</span><strong>{data.knowledge.pages.length}<small>View your playbook ↗</small></strong></button><button onClick={() => navigate('tasks')}><span>Identity decisions</span><strong>{pending}<small>Review safely ↗</small></strong></button></section>
         </> : surface === 'tasks' ? <Tasks data={data} busy={busy} act={act} onSlack={slack} onSelect={setSelected}/> : surface === 'insights' ? <Insights data={data} busy={busy} act={act}/> : surface === 'profile' ? <section className="card"><p className="eyebrow">JIRA ISSUE · {data.issueKey ?? 'NO ISSUE CONTEXT'}</p><h1>Link a buyer profile</h1><p>Choose a prospect to link to this issue in your private workspace.</p><div className="link-list">{data.accounts.map(account => <button key={account.companyId} disabled={busy} onClick={() => act('bindIssue', { companyId: account.companyId })}>{account.name}<span>Link →</span></button>)}</div></section> : <>
-          <div className="prospects-heading"><div className="leads-heading-title"><h1>Leads <span>{data.accounts.length} leads</span></h1><details className="leads-help"><summary><InfoIcon/>How Leads works</summary><div className="leads-help-content"><p>Find the person. Understand the timing. Read the proof.</p><p>Public records use your confirmed ICP terms. Search matches do not verify an industry. Permits require buyer review. CRM contacts appear when associated; verification requires a provider.</p><PublicRecordStatus data={data} busy={busy} update={setData}/></div></details>{discoveryIds !== null && <details className="leads-help" role="region" aria-label="Lead search results"><summary>Search results</summary><div className="leads-help-content"><p>{answer}</p><button onClick={() => { setDiscoveryIds(null); setQuery(''); setTier('all'); setVertical('all'); setOnlyOpen(false); setListFilter('all'); }}>Show all leads</button></div></details>}</div><div className="actions"><button className="primary" onClick={() => setModal('lead')}><Icon name="Plus"/>Add lead</button><button disabled={busy} onClick={() => csvInput.current?.click()}><Icon name="Upload"/>Import CSV</button><button disabled={!rows.length} onClick={() => saveDownload('acction-prospects.csv', exportCsv(checked.length ? rows.filter(account => checked.includes(account.companyId)) : rows))}><Icon name="Download"/>Export CSV</button></div></div>
+          <div className="prospects-heading"><div className="leads-heading-title"><h1>Leads <span>{data.accounts.length} leads</span></h1><details className="leads-help"><summary><InfoIcon/>How Leads works</summary><div className="leads-help-content"><p>Find the person. Understand the timing. Read the proof.</p><p>Public records use your confirmed ICP terms. Search matches do not verify an industry. Permits require buyer review. CRM contacts appear when associated; verification requires a provider.</p><PublicRecordStatus data={data} busy={busy} update={setData}/></div></details>{discoveryIds !== null && <details className="leads-help" role="region" aria-label="Lead search results"><summary>Search results</summary><div className="leads-help-content"><p>{answer}</p>{!isPreview && !sampleView && data.discovery?.connected && data.discovery.enabled !== false && discoveryIds.length>0 && <button disabled={busy} onClick={async()=>{setBusy(true);setError('');try{await findBuyers(data,discoveryIds,true);}finally{setBusy(false);}}}>Refresh buyers for {discoveryIds.length} leads · Uses PDL credits</button>}<button onClick={() => { setDiscoveryIds(null); setQuery(''); setTier('all'); setVertical('all'); setOnlyOpen(false); setListFilter('all'); }}>Show all leads</button></div></details>}</div><div className="actions"><button className="primary" onClick={() => setModal('lead')}><Icon name="Plus"/>Add lead</button><button disabled={busy} onClick={() => csvInput.current?.click()}><Icon name="Upload"/>Import CSV</button><button disabled={!rows.length} onClick={() => saveDownload('acction-prospects.csv', exportCsv(checked.length ? rows.filter(account => checked.includes(account.companyId)) : rows))}><Icon name="Download"/>Export CSV</button></div></div>
           <PermitInbox data={data} busy={busy} act={act}/><input className="sr-only" ref={csvInput} type="file" accept=".csv,text/csv" aria-label="Import leads CSV" onChange={event => void importFile(event.target.files?.[0])}/>
           <div className="prospect-filters"><label className="search"><Icon name="Search"/><input aria-label="Search prospects" placeholder="Search people or companies…" value={query} onChange={event => setQuery(event.target.value)}/></label><button className="column-toggle" aria-pressed={showEvidenceColumns} onClick={() => setShowEvidenceColumns(value => !value)}><Icon name="Window"/>Add column</button><select aria-label="Filter by vertical" value={vertical} onChange={event => setVertical(event.target.value)}><option value="all">All leads</option><option>Unclassified</option>{verticals.map(vertical => <option key={vertical}>{vertical}</option>)}</select><select aria-label="Filter by tier" value={tier} onChange={event => setTier(event.target.value)}><option value="all">All stages</option>{['S', 'A', 'B', 'C'].map(tier => <option key={tier}>{tier}</option>)}</select><select aria-label="Filter by list" value={listFilter} onChange={event => setListFilter(event.target.value)}><option value="all">All lists</option>{data.lists.map(list => <option value={list.id} key={list.id}>{list.name}</option>)}</select><select aria-label="Sort prospects" value={sort} onChange={event => setSort(event.target.value)}><option value="ranked">Ranked by tier</option><option value="score">Fit score ↓</option><option value="company">Company A–Z</option></select><label className="check-label"><input type="checkbox" checked={onlyOpen} onChange={event => setOnlyOpen(event.target.checked)}/>Open window</label></div>
           <div className="bulk-toolbar"><span>{checked.length ? `${checked.length} selected` : 'Add to'}</span><button disabled={!checked.length || busy} onClick={() => { setModalName('My prospect list'); setModal('list'); }}>Add to list</button><button disabled={!checked.length || busy} onClick={() => setModal('enrichment')}>Enrich…</button><button disabled={!checked.length || busy} onClick={() => { setModalName('Evidence-led outreach'); setModal('sequence'); }}>Add to sequence</button>{checked.length > 0 && <button onClick={() => setChecked([])}>Clear selection</button>}<span className="row-count">{rows.length} of {data.accounts.length}</span></div>
