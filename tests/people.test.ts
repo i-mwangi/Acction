@@ -34,3 +34,13 @@ test('applying person data preserves CRM contacts, verified details, warm paths 
  state.contacts[0]={...contact,contactId:'hubspot:1',emailVerified:true,warmPaths:[{connectorName:'Sam',relationship:'Project',strength:'Direct',isSampleData:false}]};
  state=applyPerson(state,{...contact,phone:'+12025550124'});assert.equal(state.contacts[0].contactId,'hubspot:1');assert.equal(state.contacts[0].emailVerified,true);assert.equal(state.contacts[0].warmPaths?.length,1);
 });
+
+import { buyerBatches } from '../src/app/autoBuyers';
+test('automatic lookups batch the requested 12 only and skip duplicate, sample, unanchored and previously enriched accounts',()=>{
+ const accounts=Array.from({length:13},(_,i)=>({...company,companyId:String(i),contacts:[]}));
+ const ids=accounts.slice(0,12).map(c=>c.companyId);
+ assert.deepEqual(buyerBatches([...ids,'0'],accounts,roles).map(batch=>batch.length),[3,3,3,3]);
+ assert.deepEqual(buyerBatches(ids,accounts,roles).flat(),ids);
+ assert.deepEqual(buyerBatches(ids,accounts,[]),[]);
+ assert.deepEqual(buyerBatches(ids,[{...accounts[0],isSampleData:true},{...accounts[1],domain:undefined},{...accounts[2],contacts:[personContact(record,accounts[2],roles,'2026-12-12')!]}],roles),[]);
+});
