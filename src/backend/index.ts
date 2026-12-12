@@ -104,7 +104,7 @@ resolver.define('syncHubSpot', async (request: Request) => response(request, awa
 resolver.define('disconnectHubSpot', async (request: Request) => response(request, await disconnectHubSpot(request.context)));
 resolver.define('connectDiscovery', async (request: Request) => response(request, await connectDiscovery(request.context, request.payload)));
 resolver.define('updateDiscoveryCap', async (request: Request) => response(request, await updateDiscoveryCap(request.context, request.payload)));
-resolver.define('enrichPeople', async (request: Request) => { const result = await enrichPeople(request.context, request.payload); return { workspace: response(request, result.state), message: result.message, attempted:result.attempted, enriched:result.enriched, stopped:result.stopped, details:result.details }; });
+resolver.define('enrichPeople', async (request: Request) => { const result = await enrichPeople(request.context, request.payload); return { workspace: response(request, result.state), message: result.message, retryAfterMs:result.retryAfterMs, attempted:result.attempted, enriched:result.enriched, stopped:result.stopped, details:result.details }; });
 resolver.define('disconnectDiscovery', async (request: Request) => response(request, await disconnectDiscovery(request.context)));
 resolver.define('runCommand', async (request: Request) => {
   const prompt = request.payload.prompt, icp = request.payload.icp;
