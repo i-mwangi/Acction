@@ -38,15 +38,16 @@ export function Connections({ data, update, busy, act }: Props) {
     {label:'Granola',help:'Meeting-note access has not been configured.',value:'Not connected'},
     {label:'Contact enrichment',help:'Select 1–5 real companies in Leads and choose Enrich to search PDL for confirmed ICP buyer roles. Person Search access is checked when requested; returned details remain unverified.',value:isPreview?'Installed app required':data.discovery?.connected?'PDL key saved · plan access required':'Connect PDL'},
   ].filter(item => matches(`${item.label} ${item.help}`));
+  const showProspeo = keys && matches("Prospeo API key buyer contact email mobile LinkedIn");
   const showPdl = keys && matches('People Data Labs PDL worldwide company discovery API keys daily record cap');
   const showHubspot = keys && matches('HubSpot CRM companies contacts service API key account sync');
   const showGraph = graph && matches('Teamwork Graph verify connection connectivity check');
   const heading = section === 'keys' ? 'API keys' : section === 'workspace' ? 'Workspace integrations' : section === 'graph' ? 'Teamwork Graph' : 'Connections';
   return <div className="connections-shell"><aside className="connections-sidebar"><label className="connections-search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input aria-label="Search connection settings" placeholder="Search settings" value={query} onChange={event=>setQuery(event.target.value)}/></label><nav aria-label="Connection settings sections">{[['all','All connections'],['keys','API keys'],['workspace','Workspace integrations'],['graph','Teamwork Graph']].map(([key,label])=><button type="button" key={key} aria-current={section===key?'page':undefined} onClick={()=>{setSection(key);setQuery('');}}><SettingsIcon kind={key}/>{label}</button>)}</nav></aside><div className="connections-content" ref={content} role="region" aria-label="Connection settings" tabIndex={0}><h2 className="connections-page-title">{heading}</h2><div className="connections-settings">
-    {(showPdl || showHubspot) && <>{section === "all" && <h3 className="settings-group-title">API keys</h3>}{showPdl && <Pdl data={data} update={update}/>}{showHubspot && <HubSpot data={data} update={update}/>}</>}
+    {(showProspeo || showPdl || showHubspot) && <>{section === "all" && <h3 className="settings-group-title">API keys</h3>}{showPdl && <Pdl data={data} update={update}/>}{showProspeo && <Prospeo data={data} busy={busy} act={act}/>}{showHubspot && <HubSpot data={data} update={update}/>}</>}
     {workspace && integrations.length>0 && <>{section === "all" && <h3 className="settings-group-title">Workspace integrations</h3>}<div className="connection-settings-card">{integrations.map(item=><Row key={item.label} label={item.label} help={item.help}><span className="connection-status">{item.value}</span></Row>)}</div></>}
     {showGraph && <><h3 className="settings-group-title">Connection verification</h3><div className="connection-settings-card"><Row label="Verify graph connection" help="Writes and reads back one private, explicitly labeled Sample Data verification milestone. No prospect evidence is published.">{isPreview ? <span className="connection-status">Installed app required</span> : <button type="button" disabled={busy} onClick={()=>act('verifyGraphConnection',{confirmed:true},'Graph verification milestone accepted and read back successfully.')}>Run check</button>}</Row></div></>}
-    {!showPdl && !showHubspot && !(workspace && integrations.length) && !showGraph && <p role="status" className="connections-no-results">No settings match “{query}”.</p>}
+    {!showProspeo && !showPdl && !showHubspot && !(workspace && integrations.length) && !showGraph && <p role="status" className="connections-no-results">No settings match “{query}”.</p>}
   </div></div></div>;
 }
 
@@ -83,4 +84,25 @@ function HubSpot({ data, update }: Pick<Props, 'data' | 'update'>) {
     {!connection?.connected && <Row label="Import vertical"><select aria-label="HubSpot import vertical" disabled={isPreview || working} value={vertical} onChange={event => setVertical(event.target.value)}>{verticals.map(value => <option key={value}>{value}</option>)}</select></Row>}
     {connection?.lastSync && <Row label="Last sync" help={`Reads at most 100 companies and 300 contacts per bounded batch.${connection.hasMore ? ' More records exist in the CRM.' : ''} Only returned CRM associations attach people to companies.`}><span className="connection-value">{connection.lastSync} · {connection.importedCompanies ?? 0} companies / {connection.importedContacts ?? 0} contacts</span></Row>}
   </div>{isPreview ? <p className="connection-preview-note">Connect in the installed Forge app. Credentials are never stored in this preview.</p> : connection?.connected ? <div className="connection-footer"><button type="button" disabled={working || connection.enabled === false} onClick={() => request('syncHubSpot')}>Sync CRM records</button><button type="button" disabled={working} onClick={() => request('disconnectHubSpot')}>Remove saved key</button></div> : <div className="connection-footer"><button type="submit" disabled={working || !token || !portalId}>Check and save connection</button></div>}</form>{working && <p role="status" className="connection-message">Contacting HubSpot…</p>}{message && <p role={failed ? 'alert' : 'status'} className="connection-message">{message}</p>}</section>;
+}
+
+function Prospeo({data,busy,act}:Pick<Props,'data'|'busy'|'act'>) {
+  const [token,setToken]=useState(''), [mobile,setMobile]=useState(false), [confirmed,setConfirmed]=useState(false);
+  return <><h3 className="settings-group-title">Prospeo · Buyer contact fallback</h3>
+    <div className="connection-settings-card">
+      {isPreview ? <Row label="Prospeo"><span>Installed app required</span></Row> : data.prospeo ?
+        <Row label="Prospeo key saved" detail={data.prospeo.mobile?'Mobile included':'Work email and LinkedIn'}>
+          <button type="button" disabled={busy} onClick={()=>act('configureProspeo',{disconnect:true},'Prospeo disconnected.')}>Disconnect Prospeo</button>
+        </Row> : <>
+        <Row label="Prospeo API key" detail="Access is checked on the first lookup.">
+          <input aria-label="Prospeo API key" type="password" autoComplete="off" value={token} onChange={e=>setToken(e.target.value)}/>
+        </Row>
+        <Row label="Include mobile" detail="Up to 10 credits per mobile found.">
+          <Switch label="Include mobile" checked={mobile} disabled={busy} onChange={v=>{setMobile(v);setConfirmed(false);}}/>
+        </Row>
+        <Row label="Allow automatic lookups" detail="Send buyer names and company domains for missing contact details. Up to 5 requests per UTC day. Email costs 1 credit when found.">
+          <input type="checkbox" aria-label="Allow Prospeo credit use" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/>
+          <button type="button" disabled={busy||!confirmed||!token.trim()} onClick={async()=>{if(await act('configureProspeo',{token:token.trim(),mobile,confirmed},'Prospeo key saved.'))setToken('');}}>Save key</button>
+        </Row></>}
+    </div></>;
 }
